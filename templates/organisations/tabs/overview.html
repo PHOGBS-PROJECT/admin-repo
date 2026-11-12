@@ -1,0 +1,32 @@
+<section class="panel" aria-labelledby="org-metrics-heading">
+  <div class="panel-title-row"><h2 class="panel-title" id="org-metrics-heading">Key Metrics</h2></div>
+  <div class="panel-body metric-grid">
+    {% for m in metrics %}
+    <article class="metric"><div class="metric-body">
+      <div class="metric-head"><h3 class="metric-label">{{ m.label }}</h3><span class="metric-icon">{% include "dashboard/partials/icon.html" with name=m.icon size=18 %}</span></div>
+      <p class="metric-value">{{ m.value }}</p>
+    </div></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="overview-heading">
+  <div class="panel-title-row"><h2 class="panel-title" id="overview-heading">Overview</h2></div>
+  <div class="panel-body info-list">
+    <p class="info-section">Organisation Information</p>
+    <dl>
+      <div><dt>Organisation Name</dt><dd>{{ organisation.name }}</dd></div>
+      <div><dt>Organisation Type</dt><dd>{{ organisation.get_org_type_display }}</dd></div>
+      <div><dt>Organisation Email</dt><dd>{{ organisation.email|default:"—" }}</dd></div>
+      <div><dt>Phone Number</dt><dd>{{ organisation.phone|default:"—" }}</dd></div>
+      <div><dt>Date Added</dt><dd>{{ organisation.created_at|date:"d/m/Y" }}</dd></div>
+      <div><dt>Status</dt><dd><span class="status-tag status-tag--{{ organisation.display_status }}">{{ organisation.display_status_label }}</span></dd></div>
+    </dl>
+    <p class="info-section">Primary Contact</p>
+    <dl>
+      <div><dt>Primary Contact</dt><dd>{{ organisation.contact_name|default:"—" }}</dd></div>
+      <div><dt>Contact Email</dt><dd>{{ organisation.contact_email|default:"—" }}</dd></div>
+      <div><dt>Phone Number</dt><dd>{{ organisation.contact_phone|default:"—" }}</dd></div>
+    </dl>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+{% load static %}
+<section class="panel" aria-labelledby="org-staff-heading">
+  <div class="panel-title-row">
+    <h2 class="panel-title" id="org-staff-heading">Associated Staff</h2>
+    {% if can_manage_invitations %}<button type="button" class="button-outline-primary" data-dialog-open="add-staff-dialog">Add Staff</button>{% endif %}
+  </div>
+  <form method="get" class="table-toolbar" role="search" data-filter-form>
+    <input type="hidden" name="tab" value="staff">
+    <div class="input-search">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="org-staff-search">Search staff</label>
+      <input id="org-staff-search" type="search" name="q" value="{{ q }}" placeholder="Search staff…" autocomplete="off" data-search-input>
+    </div>
+  </form>
+  <div data-loading-region>
+  {% if page.object_list %}
+    {% include "people/partials/staff_table.html" with rows=page.object_list selectable=False %}
+    {% include "people/partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">{% if q %}No staff found{% else %}No staff yet{% endif %}</p>
+    <p>{% if q %}Try a different search.{% else %}Invite a corporate manager to manage this organisation's training.{% endif %}</p>
+  </div>
+  {% endif %}
+  </div>
+</section>

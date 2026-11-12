@@ -1,0 +1,26 @@
+{% comment %}Add Organisation (step 1 of 2) and Edit Organisation overlays.{% endcomment %}
+{% if can_manage_orgs %}
+<dialog class="modal modal--form" id="add-organisation-dialog" aria-labelledby="add-org-title"{% if open_org_form %} data-open-on-load{% endif %}>
+  <button type="button" class="modal-close" data-dialog-close aria-label="Close">{% include "dashboard/partials/icon.html" with name="close" %}</button>
+  <p class="modal-step"><strong>1</strong> of 2</p>
+  <h2 class="modal-title" id="add-org-title">Add Organisation</h2>
+  <form method="post" action="{% url 'organisations:create' %}" class="modal-form" novalidate data-require-form>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% include "organisations/partials/org_form_fields.html" with form=org_form %}
+    <button type="submit" class="button-primary button-primary--block" data-require-submit>Next</button>
+  </form>
+</dialog>
+
+{% if organisation and edit_form %}
+<dialog class="modal modal--form" id="edit-organisation-dialog" aria-labelledby="edit-org-title"{% if open_edit_form %} data-open-on-load{% endif %}>
+  <button type="button" class="modal-close" data-dialog-close aria-label="Close">{% include "dashboard/partials/icon.html" with name="close" %}</button>
+  <h2 class="modal-title" id="edit-org-title">Edit Organisation</h2>
+  <form method="post" action="{% url 'organisations:update' organisation.pk %}" class="modal-form" novalidate data-require-form>
+    {% csrf_token %}
+    {% include "organisations/partials/org_form_fields.html" with form=edit_form %}
+    <button type="submit" class="button-primary button-primary--block" data-require-submit>Save Changes</button>
+  </form>
+</dialog>
+{% endif %}
+{% endif %}

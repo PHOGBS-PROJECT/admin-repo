@@ -1,0 +1,20 @@
+{% extends "dashboard/app.html" %}
+{% comment %}One organisation, from design/Staff Directory (Organization)/Staff directory(organisations)-1…8.png.{% endcomment %}
+
+{% block title %}{{ organisation.name }}{% endblock %}
+{% block breadcrumb %}<li><span>People &amp; Access</span></li><li><a href="{% url 'people:directory' %}">Staff Directory</a></li><li><a href="{% url 'organisations:list' %}">Organisations</a></li><li><span aria-current="page">{{ organisation.name }}</span></li>{% endblock %}
+
+{% block page %}
+{% include "organisations/partials/detail_header.html" %}
+
+{% if tab == "overview" %}{% include "organisations/tabs/overview.html" %}
+{% elif tab == "learners" %}{% include "organisations/tabs/learners.html" %}
+{% elif tab == "staff" %}{% include "organisations/tabs/staff.html" %}
+{% elif tab == "training" %}{% include "organisations/tabs/training.html" %}
+{% elif tab == "invoices" %}{% include "organisations/tabs/invoices.html" %}
+{% elif tab == "activity" %}{% include "organisations/tabs/activity.html" %}
+{% endif %}
+
+{% include "organisations/partials/org_dialogs.html" %}
+{% include "people/partials/dialogs.html" %}
+{% endblock %}

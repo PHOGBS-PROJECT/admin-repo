@@ -7,7 +7,8 @@ Pages fill {% block page %} and may set {% block breadcrumb %}.
 {% endcomment %}
 
 {% block styles %}<link rel="stylesheet" href="{% static 'css/app.css' %}">
-<link rel="stylesheet" href="{% static 'css/people.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/people.css' %}">
+<link rel="stylesheet" href="{% static 'css/organisations.css' %}">{% endblock %}
 {% block body_class %}app-page{% endblock %}
 
 {% block body %}
@@ -53,7 +54,7 @@ Pages fill {% block page %} and may set {% block breadcrumb %}.
               {% if levels.staff_all != "none" %}{% url 'people:directory' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="All Staff" sub=True key="all_staff" %}{% endif %}
               {% if levels.staff_invitations != "none" %}{% url 'people:invitations' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Invitations" sub=True %}{% endif %}
               {% if levels.staff_roles != "none" %}{% url 'people:roles' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Roles & Permissions" sub=True %}{% endif %}
-              {% if levels.staff_organisations != "none" and request.user.is_staff %}{% url 'admin:accounts_organisation_changelist' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Organisations" sub=True %}{% endif %}
+              {% if levels.staff_organisations != "none" %}{% url 'organisations:list' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Organisations" sub=True key="organisations" %}{% endif %}
             </ul>
           </details>
         </li>

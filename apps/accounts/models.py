@@ -100,15 +100,43 @@ class Organisation(models.Model):
         SCHOOL = "school", "Port-Harcourt Oil & Gas Business School"
         CORPORATE = "corporate", "Corporate Organisation"
 
+    class Type(models.TextChoices):
+        CORPORATE = "corporate", "Corporate / Company"
+        GOVERNMENT = "government", "Government Agency"
+        UNIVERSITY = "university", "University"
+        TRAINING_PARTNER = "training_partner", "Training Partner"
+        NGO = "ngo", "NGO"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Active"
+        INACTIVE = "inactive", "Inactive"
+
     name = models.CharField(max_length=200, unique=True)
     kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.CORPORATE)
+    org_type = models.CharField(
+        "organisation type", max_length=20, choices=Type.choices, default=Type.CORPORATE
+    )
+    email = models.EmailField("organisation email", blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE)
+    contact_name = models.CharField("primary contact", max_length=150, blank=True)
+    contact_email = models.EmailField("primary contact email", blank=True)
+    contact_phone = models.CharField("primary contact phone", max_length=20, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
+    created_by = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
 
     class Meta:
         ordering = ["name"]
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_school(self):
+        return self.kind == self.Kind.SCHOOL
 
     @classmethod
     def ordered(cls):

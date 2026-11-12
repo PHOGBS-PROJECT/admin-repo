@@ -1,0 +1,112 @@
+{% load static %}
+<section class="panel" aria-labelledby="training-heading">
+  <div class="panel-title-row">
+    <h2 class="panel-title" id="training-heading">Training Arrangements</h2>
+    {% if can_manage_orgs %}<button type="button" class="button-outline-primary" data-dialog-open="arrangement-dialog" data-fill-json='{"action": "{% url 'organisations:create_arrangement' organisation.pk %}", "reset": true, "text": {"title": "Create Training Arrangement"}}'>Create Training Arrangement</button>{% endif %}
+  </div>
+  <form method="get" class="table-toolbar" role="search" data-filter-form>
+    <input type="hidden" name="tab" value="training">
+    <div class="input-search">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="training-search">Search programmes and courses</label>
+      <input id="training-search" type="search" name="q" value="{{ q }}" placeholder="Search programme, courses…" autocomplete="off" data-search-input>
+    </div>
+  </form>
+  <div data-loading-region>
+  {% if page.object_list %}
+  <div class="table-wrap">
+    <table class="table table--staff">
+      <thead>
+        <tr>
+          <th scope="col">Programme</th>
+          <th scope="col">Course</th>
+          <th scope="col">Associated Learners</th>
+          <th scope="col">Date Created</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for arrangement in page.object_list %}
+        <tr>
+          <th scope="row" class="cell-top">{{ arrangement.programme.name|default:"–" }}</th>
+          <td class="cell-top">{% for course in arrangement.course_list %}<span class="cell-line">{{ course.title }}</span>{% endfor %}</td>
+          <td class="cell-top">{{ arrangement.learner_count }}</td>
+          <td class="cell-top">{{ arrangement.created_at|date:"d/m/Y" }}</td>
+          <td class="cell-actions cell-top">
+            <div class="menu" data-menu>
+              <button type="button" class="kebab" data-menu-button aria-expanded="false" aria-haspopup="true" aria-label="Actions">{% include "dashboard/partials/icon.html" with name="kebab" size=18 %}</button>
+              <div class="menu-panel menu-panel--right" data-menu-panel hidden>
+                {% if can_manage_orgs %}<button type="button" class="menu-item" data-dialog-open="arrangement-dialog" data-fill-json="{{ arrangement.fill_json }}" data-title="Edit Training Arrangement">Edit Record</button>{% endif %}
+                <button type="button" class="menu-item" data-dialog-open="arrangement-view-dialog" data-fill-json="{{ arrangement.fill_json }}">View Record</button>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "people/partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">{% if q %}No arrangements found{% else %}No training arrangements yet{% endif %}</p>
+    <p>{% if q %}Try a different search.{% else %}Record the programmes and courses this organisation's learners are taking, and invoice for them.{% endif %}</p>
+  </div>
+  {% endif %}
+  </div>
+</section>
+
+{% if can_manage_orgs %}
+<dialog class="modal modal--form" id="arrangement-dialog" aria-labelledby="arrangement-title" data-fill-form>
+  <button type="button" class="modal-close" data-dialog-close aria-label="Close">{% include "dashboard/partials/icon.html" with name="close" %}</button>
+  <h2 class="modal-title" id="arrangement-title" data-fill-title>Create Training Arrangement</h2>
+  <form method="post" action="{% url 'organisations:create_arrangement' organisation.pk %}" class="modal-form" novalidate>
+    {% csrf_token %}
+    {% with form=arrangement_form %}
+    <div class="form-field">
+      <label class="form-label" for="{{ form.programme.id_for_label }}">{{ form.programme.label }}</label>
+      <div class="select-wrap">{{ form.programme }}</div>
+    </div>
+    <fieldset class="check-list">
+      <legend class="form-label">Courses</legend>
+      {% for choice in form.courses %}<label class="check-option">{{ choice.tag }} {{ choice.choice_label }}</label>
+      {% empty %}<p class="form-help">No courses yet. Add programmes and courses in Django admin (Organisations &amp; Training).</p>{% endfor %}
+    </fieldset>
+    <fieldset class="check-list">
+      <legend class="form-label">Learners</legend>
+      {% for choice in form.learners %}<label class="check-option">{{ choice.tag }} {{ choice.choice_label }}</label>
+      {% empty %}<p class="form-help">Learners appear here once they've accepted their invitation.</p>{% endfor %}
+    </fieldset>
+    {% if form.invoice_amount %}
+    <div class="form-field" data-create-only>
+      <label class="form-label" for="{{ form.invoice_amount.id_for_label }}">{{ form.invoice_amount.label }}</label>
+      {{ form.invoice_amount }}
+      <p class="form-help">{{ form.invoice_amount.help_text }}</p>
+    </div>
+    <div class="form-field" data-create-only>
+      <label class="form-label" for="{{ form.payment_schedule.id_for_label }}">{{ form.payment_schedule.label }}</label>
+      <div class="select-wrap">{{ form.payment_schedule }}</div>
+    </div>
+    {% endif %}
+    <div class="form-field">
+      <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+      {{ form.notes }}
+    </div>
+    {% endwith %}
+    <button type="submit" class="button-primary button-primary--block">Save</button>
+  </form>
+</dialog>
+{% endif %}
+
+<dialog class="modal" id="arrangement-view-dialog" aria-labelledby="arrangement-view-title" data-fill-form>
+  <button type="button" class="modal-close" data-dialog-close aria-label="Close">{% include "dashboard/partials/icon.html" with name="close" %}</button>
+  <h2 class="modal-title" id="arrangement-view-title">Training Arrangement</h2>
+  <dl class="detail-grid">
+    <div><dt>Programme</dt><dd data-fill="programme"></dd></div>
+    <div><dt>Date Created</dt><dd data-fill="created"></dd></div>
+    <div><dt>Courses</dt><dd data-fill="courses"></dd></div>
+    <div><dt>Learners</dt><dd data-fill="learners"></dd></div>
+    <div><dt>Notes</dt><dd data-fill="notes"></dd></div>
+  </dl>
+</dialog>

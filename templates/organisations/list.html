@@ -1,0 +1,69 @@
+{% extends "dashboard/app.html" %}
+{% comment %}Organisations overview, from design/Staff Directory (Organization)/Staff directory(organisations).png.{% endcomment %}
+
+{% block title %}Organisations{% endblock %}
+{% block breadcrumb %}<li><span>People &amp; Access</span></li><li><a href="{% url 'people:directory' %}">Staff Directory</a></li><li><span aria-current="page">Organisations</span></li>{% endblock %}
+
+{% block page %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Organisations</h1>
+    <p class="page-lede">Manage corporate organisations and their associated staff.</p>
+  </div>
+  {% if can_manage_orgs %}
+  <button type="button" class="button-primary" data-dialog-open="add-organisation-dialog">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Organisation</button>
+  {% endif %}
+</header>
+
+{% if metrics %}
+<section class="panel" aria-labelledby="metrics-heading">
+  <div class="panel-title-row">
+    <h2 class="panel-title" id="metrics-heading">Key Metrics</h2>
+    <span class="info-tip" tabindex="0" aria-label="About these numbers">
+      {% include "dashboard/partials/icon.html" with name="info" size=18 %}
+      <span class="info-tip-text" role="tooltip">Client organisations only (PHOGBS isn't counted). An organisation is Pending until someone from it signs in. Associated staff are staff accounts belonging to client organisations.</span>
+    </span>
+  </div>
+  <div class="panel-body metric-grid">
+    {% for m in metrics %}
+    <article class="metric"><div class="metric-body">
+      <div class="metric-head"><h3 class="metric-label">{{ m.label }}</h3><span class="metric-icon">{% include "dashboard/partials/icon.html" with name=m.icon size=18 %}</span></div>
+      <p class="metric-value">{{ m.value }}</p>
+    </div></article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="orgs-heading">
+  <div class="panel-title-row">
+    <h2 class="panel-title" id="orgs-heading">Organisation Details</h2>
+    <a class="panel-link" href="{% url 'organisations:all' %}">View all</a>
+  </div>
+  <form method="get" action="{% url 'organisations:all' %}" class="table-toolbar" role="search">
+    <div class="input-search">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="org-search">Search organisations</label>
+      <input id="org-search" type="search" name="q" placeholder="Search organisation…" autocomplete="off">
+    </div>
+    {% include "organisations/partials/org_filter.html" %}
+  </form>
+
+  {% if load_error %}
+    {% include "people/partials/table_state.html" with state="error" %}
+  {% elif cards %}
+  <div class="org-grid">
+    {% for organisation in cards %}{% include "organisations/partials/org_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state empty-state--table">
+    {% load static %}<img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">No organisations yet</p>
+    <p>Add the companies and agencies that send staff for training to manage their learners, arrangements and payments.</p>
+    {% if can_manage_orgs %}<button type="button" class="button-primary button-primary--small" data-dialog-open="add-organisation-dialog">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Organisation</button>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% include "organisations/partials/org_dialogs.html" %}
+{% endblock %}

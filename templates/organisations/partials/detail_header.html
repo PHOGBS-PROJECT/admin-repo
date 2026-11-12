@@ -1,0 +1,18 @@
+<header class="page-header">
+  <div class="page-title-row">
+    <a class="back-link" href="{% url 'organisations:list' %}" aria-label="Back to Organisations">{% include "dashboard/partials/icon.html" with name="arrow-left" size=28 %}</a>
+    <div>
+      <h1 class="page-title">{{ organisation.name }}</h1>
+      <p class="page-lede">Manage corporate organisations and their associated staff.</p>
+    </div>
+  </div>
+  {% if can_manage_orgs %}
+  <button type="button" class="button-primary" data-dialog-open="edit-organisation-dialog">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Edit Organisation</button>
+  {% endif %}
+</header>
+
+<nav class="segment-tabs segment-tabs--wide" aria-label="Organisation sections">
+  {% for value, label in tabs %}
+  <a class="segment-tab{% if value == tab %} is-selected{% endif %}" href="{% url 'organisations:detail' organisation.pk %}?tab={{ value }}"{% if value == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

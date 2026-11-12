@@ -1,0 +1,67 @@
+{% comment %}Log Payment overlay with a Confirm Payment Record step (client side) before it posts.{% endcomment %}
+{% if can_manage_orgs %}
+<dialog class="modal modal--form" id="log-payment-dialog" aria-labelledby="log-payment-title" data-payment-dialog>
+  <button type="button" class="modal-close" data-dialog-close aria-label="Close">{% include "dashboard/partials/icon.html" with name="close" %}</button>
+  <form method="post" action="{% url 'organisations:log_payment' organisation.pk %}" enctype="multipart/form-data" class="modal-form" novalidate data-payment-form>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% with form=payment_form %}
+    <div data-payment-step="details">
+      <h2 class="modal-title" id="log-payment-title">Log Payment</h2>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.invoice.id_for_label }}">{{ form.invoice.label }}</label>
+        <div class="select-wrap">{{ form.invoice }}</div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+        {{ form.amount }}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.payment_date.id_for_label }}">{{ form.payment_date.label }}</label>
+        {{ form.payment_date }}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.method.id_for_label }}">{{ form.method.label }}</label>
+        <div class="select-wrap">{{ form.method }}</div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.transaction_id.id_for_label }}">{{ form.transaction_id.label }}</label>
+        {{ form.transaction_id }}
+      </div>
+      <div class="form-field">
+        <span class="form-label">{{ form.evidence.label }}</span>
+        <div class="small-upload">
+          <span class="small-upload-icon" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="upload" %}</span>
+          <span class="small-upload-text"><strong>Upload evidence</strong><span data-file-name>PDF, JPG or PNG • Max. 5MB</span></span>
+          <label class="button-primary button-primary--small" for="{{ form.evidence.id_for_label }}">Upload</label>
+          <span class="visually-hidden">{{ form.evidence }}</span>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+        <div class="select-wrap">{{ form.status }}</div>
+      </div>
+      <button type="button" class="button-primary button-primary--block" data-payment-next disabled>Next</button>
+    </div>
+
+    <div data-payment-step="confirm" hidden>
+      <h2 class="modal-title">Confirm Payment Record</h2>
+      <p class="modal-text modal-text--center">Check these details before saving. A logged payment can only be reversed, not edited.</p>
+      <dl class="detail-grid">
+        <div><dt>Invoice</dt><dd data-confirm="invoice"></dd></div>
+        <div><dt>Amount</dt><dd data-confirm="amount"></dd></div>
+        <div><dt>Payment Date</dt><dd data-confirm="payment_date"></dd></div>
+        <div><dt>Payment Method</dt><dd data-confirm="method"></dd></div>
+        <div><dt>Transaction ID</dt><dd data-confirm="transaction_id"></dd></div>
+        <div><dt>Payment Status</dt><dd data-confirm="status"></dd></div>
+        <div><dt>Evidence</dt><dd data-confirm="evidence"></dd></div>
+      </dl>
+      <div class="modal-actions">
+        <button type="button" class="button-outline" data-payment-back>Back</button>
+        <button type="submit" class="button-primary">Confirm</button>
+      </div>
+    </div>
+    {% endwith %}
+  </form>
+</dialog>
+{% endif %}

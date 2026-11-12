@@ -1,0 +1,45 @@
+{% load static %}
+<section class="panel" aria-labelledby="activity-heading">
+  <div class="panel-title-row"><h2 class="panel-title" id="activity-heading">Activity</h2></div>
+  <form method="get" class="table-toolbar" role="search" data-filter-form>
+    <input type="hidden" name="tab" value="activity">
+    <div class="input-search">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="activity-search">Search activity</label>
+      <input id="activity-search" type="search" name="q" value="{{ q }}" placeholder="Search activity…" autocomplete="off" data-search-input>
+    </div>
+  </form>
+  <div data-loading-region>
+  {% if page.object_list %}
+  <div class="table-wrap">
+    <table class="table table--staff">
+      <thead>
+        <tr>
+          <th scope="col">Activity</th>
+          <th scope="col">Performed By</th>
+          <th scope="col">Date</th>
+          <th scope="col">Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for activity in page.object_list %}
+        <tr>
+          <th scope="row">{{ activity.description }}</th>
+          <td>{% if activity.actor %}{{ activity.actor.get_full_name|default:activity.actor.email }}{% else %}System{% endif %}</td>
+          <td>{{ activity.created_at|date:"d/m/Y" }}</td>
+          <td>{{ activity.created_at|time:"g:i A" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "people/partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">{% if q %}No activity found{% else %}No activity yet{% endif %}</p>
+    <p>{% if q %}Try a different search.{% else %}Changes to this organisation will be listed here.{% endif %}</p>
+  </div>
+  {% endif %}
+  </div>
+</section>

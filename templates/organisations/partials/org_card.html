@@ -1,0 +1,14 @@
+<article class="org-card">
+  <header class="org-card-head">
+    <h3 class="org-card-name">{{ organisation.name }}</h3>
+    <span class="status-tag status-tag--{{ organisation.display_status }}">{{ organisation.display_status_label }}</span>
+  </header>
+  <dl class="org-card-details">
+    <div><dt>Primary Contact</dt><dd>{{ organisation.contact_name|default:"—" }}</dd></div>
+    <div><dt>Primary Contact Email</dt><dd>{{ organisation.contact_email|default:"—" }}</dd></div>
+  </dl>
+  <footer class="org-card-foot">
+    <span>{{ organisation.staff_count }} associated staff</span>
+    <a class="button-outline-primary" href="{% url 'organisations:detail' organisation.pk %}">View details</a>
+  </footer>
+</article>

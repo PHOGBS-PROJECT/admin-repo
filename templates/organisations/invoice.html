@@ -1,0 +1,102 @@
+{% extends "dashboard/app.html" %}
+{% load money %}
+{% comment %}Invoice detail, from design/Staff Directory (Organization) invoice screens.{% endcomment %}
+
+{% block title %}{{ invoice.number }} · {{ organisation.name }}{% endblock %}
+{% block breadcrumb %}<li><span>People &amp; Access</span></li><li><a href="{% url 'organisations:list' %}">Organisations</a></li><li><a href="{% url 'organisations:detail' organisation.pk %}">{{ organisation.name }}</a></li><li><span aria-current="page">{{ invoice.number }}</span></li>{% endblock %}
+
+{% block page %}
+{% include "organisations/partials/detail_header.html" %}
+
+<a class="back-inline" href="{% url 'organisations:detail' organisation.pk %}?tab=invoices">{% include "dashboard/partials/icon.html" with name="arrow-left" size=18 %}Invoice &amp; Payments</a>
+
+<section class="panel" aria-labelledby="payment-overview-heading">
+  <div class="panel-title-row">
+    <h2 class="panel-title" id="payment-overview-heading">Payment Overview</h2>
+    <span class="status-tag status-tag--{{ invoice.status }}">{{ invoice.status_label }}</span>
+  </div>
+  <div class="panel-body payment-overview">
+    <div class="payment-figures">
+      <div><p class="payment-figure-label">Total Amount</p><p class="payment-figure">{{ invoice.total_amount|naira }}</p></div>
+      <div><p class="payment-figure-label">Amount Paid</p><p class="payment-figure payment-figure--paid">{{ invoice.amount_paid|naira }}</p></div>
+      <div><p class="payment-figure-label">Outstanding</p><p class="payment-figure payment-figure--due">{{ invoice.outstanding|naira }}</p></div>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Amount paid" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ invoice.progress_percent }}">
+      <span class="progress-bar" style="width: {{ invoice.progress_percent }}%"></span>
+    </div>
+    <p class="progress-caption">{{ invoice.progress_percent }}% paid</p>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="payment-details-heading">
+  <div class="panel-title-row"><h2 class="panel-title" id="payment-details-heading">Payment Details</h2></div>
+  <div class="panel-body info-list">
+    <dl>
+      <div><dt>Invoice Number</dt><dd>{{ invoice.number }}</dd></div>
+      <div><dt>Date Created</dt><dd>{{ invoice.created_at|date:"d/m/Y" }}</dd></div>
+      <div><dt>Payment Schedule</dt><dd>{{ invoice.get_payment_schedule_display }}</dd></div>
+      <div><dt>Programme</dt><dd>{{ invoice.training_arrangement.programme.name|default:"—" }}</dd></div>
+      <div><dt>Last Payment</dt><dd>{% if last_payment %}{{ last_payment.amount|naira }} on {{ last_payment.payment_date|date:"d/m/Y" }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Payment Method</dt><dd>{% if last_payment %}{{ last_payment.get_method_display }}{% else %}—{% endif %}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="payment-history-heading">
+  <div class="panel-title-row">
+    <h2 class="panel-title" id="payment-history-heading">Payment History</h2>
+    {% if can_manage_orgs and invoice.status != "fully_paid" %}<button type="button" class="button-outline-primary" data-dialog-open="log-payment-dialog" data-invoice="{{ invoice.pk }}">Log Payment</button>{% endif %}
+  </div>
+  {% if payments %}
+  <div class="table-wrap">
+    <table class="table table--staff">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Method</th>
+          <th scope="col">Transaction ID</th>
+          <th scope="col">Status</th>
+          <th scope="col">Recorded By</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in payments %}
+        <tr>
+          <th scope="row">{{ payment.payment_date|date:"d/m/Y" }}</th>
+          <td>{{ payment.amount|naira }}</td>
+          <td>{{ payment.get_method_display }}</td>
+          <td>{{ payment.transaction_id|default:"—" }}</td>
+          <td><span class="status-tag status-tag--{{ payment.status }}">{{ payment.get_status_display }}</span></td>
+          <td>{% if payment.recorded_by %}{{ payment.recorded_by.get_full_name|default:payment.recorded_by.email }}{% else %}—{% endif %}</td>
+          <td class="cell-actions">
+            <div class="menu" data-menu>
+              <button type="button" class="kebab" data-menu-button aria-expanded="false" aria-haspopup="true" aria-label="Payment actions">{% include "dashboard/partials/icon.html" with name="kebab" size=18 %}</button>
+              <div class="menu-panel menu-panel--right" data-menu-panel hidden>
+                {% if payment.evidence %}<a class="menu-item" href="{% url 'organisations:payment_evidence' organisation.pk payment.pk %}" target="_blank" rel="noopener">View Evidence</a>{% endif %}
+                {% if can_manage_orgs and payment.status != "reversed" %}
+                <form method="post" action="{% url 'organisations:reverse_payment' organisation.pk payment.pk %}">
+                  {% csrf_token %}<button type="submit" class="menu-item menu-item--danger">Reverse Payment</button>
+                </form>
+                {% endif %}
+                {% if not payment.evidence and not can_manage_orgs %}<p class="menu-empty">No actions available</p>{% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <p class="empty-state-title">No payments yet</p>
+    <p>Log a payment when this organisation pays towards the invoice.</p>
+  </div>
+  {% endif %}
+</section>
+
+{% include "organisations/partials/payment_dialog.html" %}
+{% include "organisations/partials/org_dialogs.html" %}
+{% endblock %}

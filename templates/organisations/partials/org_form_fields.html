@@ -1,0 +1,11 @@
+{% comment %}Fields for Add/Edit Organisation. Pass form.{% endcomment %}
+{% if form.non_field_errors %}<p class="form-error" role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+<p class="form-section">Organisation Information</p>
+{% for field in form %}
+  {% if field.name == "contact_name" %}<p class="form-section">Primary Contact</p>{% endif %}
+  <div class="form-field">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.field.widget.input_type == "select" %}<div class="select-wrap">{{ field }}</div>{% else %}{{ field }}{% endif %}
+    {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </div>
+{% endfor %}

@@ -1,0 +1,86 @@
+{% load static money %}
+<section class="panel" aria-labelledby="invoices-heading">
+  <div class="panel-title-row">
+    <h2 class="panel-title" id="invoices-heading">Invoice &amp; Payments</h2>
+    {% if can_manage_orgs and page.paginator.count %}<button type="button" class="button-outline-primary" data-dialog-open="log-payment-dialog">Log Payment</button>{% endif %}
+  </div>
+  <form method="get" class="table-toolbar" role="search" data-filter-form>
+    <input type="hidden" name="tab" value="invoices">
+    <div class="input-search">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="invoice-search">Search invoices</label>
+      <input id="invoice-search" type="search" name="q" value="{{ q }}" placeholder="Search invoice…" autocomplete="off" data-search-input>
+    </div>
+    <div class="menu filter-menu" data-menu data-filter-menu>
+      <button type="button" class="button-outline{% if invoice_filters.count %} is-active{% endif %}" data-menu-button aria-expanded="false" aria-haspopup="true">
+        {% include "dashboard/partials/icon.html" with name="filter" size=18 %}Filter{% if invoice_filters.count %}<span class="filter-count">{{ invoice_filters.count }}</span>{% endif %}
+      </button>
+      <div class="menu-panel menu-panel--right filter-panel filter-panel--single" data-menu-panel hidden>
+        <fieldset class="filter-options" data-filter-group>
+          <legend class="visually-hidden">Payment status</legend>
+          <label class="check-option"><input type="checkbox" class="checkbox-input" data-filter-all{% if not invoice_filters.statuses %} checked{% endif %}> All status</label>
+          {% for value, label in invoice_status_choices %}
+          <label class="check-option"><input type="checkbox" class="checkbox-input" name="status" value="{{ value }}"{% if value in invoice_filters.statuses %} checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        <div class="filter-footer"><button type="submit" class="button-primary button-primary--small">Apply filters</button></div>
+      </div>
+    </div>
+  </form>
+  <div data-loading-region>
+  {% if page.object_list %}
+  <div class="table-wrap">
+    <table class="table table--staff">
+      <thead>
+        <tr>
+          <th scope="col">Invoice</th>
+          <th scope="col">Total Amount</th>
+          <th scope="col">Paid</th>
+          <th scope="col">Outstanding</th>
+          <th scope="col">Date Created</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for invoice in page.object_list %}
+        <tr>
+          <th scope="row"><a class="table-link" href="{% url 'organisations:invoice' organisation.pk invoice.pk %}">{{ invoice.number }}</a></th>
+          <td>{{ invoice.total_amount|naira }}</td>
+          <td>{{ invoice.amount_paid|naira }}</td>
+          <td>{{ invoice.outstanding|naira }}</td>
+          <td>{{ invoice.created_at|date:"d/m/Y" }}</td>
+          <td><span class="status-tag status-tag--{{ invoice.status }}">{{ invoice.status_label }}</span></td>
+          <td class="cell-actions">
+            <div class="menu" data-menu>
+              <button type="button" class="kebab" data-menu-button aria-expanded="false" aria-haspopup="true" aria-label="Actions for {{ invoice.number }}">{% include "dashboard/partials/icon.html" with name="kebab" size=18 %}</button>
+              <div class="menu-panel menu-panel--right" data-menu-panel hidden>
+                <a class="menu-item" href="{% url 'organisations:invoice' organisation.pk invoice.pk %}">View Invoice</a>
+                {% if can_manage_orgs and invoice.status != "fully_paid" %}<button type="button" class="menu-item" data-dialog-open="log-payment-dialog" data-invoice="{{ invoice.pk }}">Log Payment</button>{% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "people/partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    {% if q or invoice_filters.count %}
+    <p class="empty-state-title">No invoices found</p>
+    <p>Try adjusting your search or clearing the filter.</p>
+    <a class="link-button" href="?tab=invoices">Clear search and filters</a>
+    {% else %}
+    <p class="empty-state-title">No invoices yet</p>
+    <p>Invoices are created with a training arrangement. Add an invoice amount when you create one.</p>
+    <a class="link-button" href="?tab=training">Go to Training Arrangements</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  </div>
+</section>
+
+{% include "organisations/partials/payment_dialog.html" %}
