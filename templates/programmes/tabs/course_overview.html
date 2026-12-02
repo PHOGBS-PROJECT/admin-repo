@@ -1,0 +1,53 @@
+{% load money catalogue %}
+{% include "programmes/partials/metrics.html" %}
+
+<div class="overview-grid">
+  <div class="overview-main">
+    <section class="panel" aria-labelledby="description-heading">
+      <div class="panel-title-row"><h3 class="panel-title" id="description-heading">Course Description</h3></div>
+      <div class="panel-body prose">{% if course.description %}{{ course.description|linebreaks }}{% else %}<p class="muted-text">No description yet.</p>{% endif %}</div>
+    </section>
+    {% include "programmes/partials/text_list.html" with heading="Learning Objectives" items=course.objectives intro="By the end of this course, learners should be able to:" empty="No learning objectives yet." %}
+    {% include "programmes/partials/text_list.html" with heading="Learning Outcomes" items=course.outcomes intro="By the end of this course, learners should be able to:" empty="No learning outcomes yet." %}
+    {% include "programmes/partials/text_list.html" with heading="Course Requirements" items=course.requirements empty="No requirements specified." %}
+    <section class="panel" aria-labelledby="prerequisites-heading">
+      <div class="panel-title-row"><h3 class="panel-title" id="prerequisites-heading">Course Prerequisites</h3></div>
+      <div class="panel-body prose">
+        {% with prerequisites=course.prerequisites.all %}
+        {% if prerequisites %}<ul class="bullet-list">{% for p in prerequisites %}<li><a href="{% url 'programmes:course_detail' p.pk %}">{{ p.title }}</a></li>{% endfor %}</ul>
+        {% else %}<p>No prerequisites specified</p>{% endif %}
+        {% endwith %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="overview-side">
+    <div class="cover-image">
+      {% if course.thumbnail %}<img src="{% url 'programmes:file' 'course-thumbnail' course.pk %}" alt="">
+      {% else %}<div class="cover-placeholder" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="programme" size=48 %}</div>{% endif %}
+    </div>
+    <section class="info-card" aria-labelledby="course-info-heading">
+      <h3 class="info-card-title" id="course-info-heading">Course Information</h3>
+      <dl>
+        <div><dt>Course Title</dt><dd>{{ course.title }}</dd></div>
+        <div><dt>Course Code</dt><dd>{{ course.code|default:"—" }}</dd></div>
+        <div><dt>Category</dt><dd>{{ course.get_category_display|default:"—" }}</dd></div>
+        <div><dt>Skill Level</dt><dd>{{ course.get_level_display|default:"—" }}</dd></div>
+        <div><dt>Estimated Time</dt><dd>{{ course.duration_display }}</dd></div>
+        <div><dt>Class Delivery Format</dt><dd>{% include "programmes/partials/format_badge.html" with format=course.delivery_format %}</dd></div>
+        <div><dt>Price</dt><dd class="info-strong">{% if course.price is not None %}{{ course.price|naira }}{% else %}—{% endif %}</dd></div>
+        <div><dt>Ratings</dt><dd>{% if rating %}<span class="rating">{% include "dashboard/partials/icon.html" with name="star" size=16 %}{{ rating|stars }}</span>{% else %}No ratings yet{% endif %}</dd></div>
+        <div><dt>Status</dt><dd>{% include "programmes/partials/catalogue_status.html" with item=course %}</dd></div>
+        <div><dt>Next Start</dt><dd>{% if course.next_start %}{{ course.next_start|date:"d/m/Y" }}{% elif course.is_draft or course.is_archived %}—{% else %}<span class="available-now"><span class="available-dot" aria-hidden="true"></span>Available now</span>{% endif %}</dd></div>
+        {% if course.has_live %}
+        <div><dt>Live Classes</dt><dd>{% if course.live_days %}{{ course.live_days|join:", "|title }}{% if course.live_session_start %}, {{ course.live_session_start|time:"g:i A" }}–{{ course.live_session_end|time:"g:i A" }}{% endif %}{% else %}Not scheduled{% endif %}</dd></div>
+        <div><dt>Meeting</dt><dd>{% if course.meeting_link %}<a href="{{ course.meeting_link }}" target="_blank" rel="noopener noreferrer">{{ course.get_meeting_platform_display|default:"Join link" }}</a>{% else %}—{% endif %}</dd></div>
+        {% endif %}
+        <div><dt>Instructor</dt><dd>{% if course.instructor %}<span class="person person--compact"><span class="person-avatar person-avatar--sm" aria-hidden="true">{{ course.instructor.initials }}</span>{{ course.instructor.get_full_name|default:course.instructor.email }}</span>{% else %}—{% endif %}</dd></div>
+        <div><dt>Programmes</dt><dd>{% for p in course.programmes.all %}<a href="{% url 'programmes:programme_detail' p.pk %}">{{ p.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
+        <div><dt>Created on</dt><dd>{{ course.created_at|date:"d/m/Y" }}</dd></div>
+        <div><dt>Last updated</dt><dd>{{ course.updated_at|date:"d/m/Y" }}</dd></div>
+      </dl>
+    </section>
+  </aside>
+</div>

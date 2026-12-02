@@ -1,0 +1,73 @@
+{% comment %}Quiz builder, from .../New course/Assessment*.png. Questions are edited in the browser and posted as JSON.{% endcomment %}
+{% with form=forms.quiz %}
+<form id="wizard-form" method="post" enctype="multipart/form-data" class="wizard-form" novalidate data-quiz-builder>
+  {% csrf_token %}
+  <p class="setup-lede">Multiple choice is marked automatically. Theory is marked by the instructor. The quiz is optional; a quiz with no questions isn't saved.</p>
+  <div class="form-grid-2">
+    {% include "programmes/partials/field.html" with field=form.title %}
+    {% include "programmes/partials/field.html" with field=form.kind select=True %}
+  </div>
+  {% include "programmes/partials/field.html" with field=form.instructions %}
+
+  <input type="hidden" name="questions_json" value="" data-questions-input>
+  {{ quiz_questions|json_script:"quiz-data" }}
+  <div class="question-list" data-question-list></div>
+  <p class="form-help form-help--italic" data-question-empty>No questions yet. Add multiple choice or theory questions to build this assessment.</p>
+  <div class="add-tiles add-tiles--stacked">
+    <button type="button" class="add-tile" data-add-question="mcq">{% include "dashboard/partials/icon.html" with name="plus" size=20 %}<span>Multiple Choice</span></button>
+    <button type="button" class="add-tile" data-add-question="theory">{% include "dashboard/partials/icon.html" with name="plus" size=20 %}<span>Theory</span></button>
+  </div>
+
+  <section class="sub-panel" aria-labelledby="quiz-settings-heading">
+    <h3 class="sub-panel-title" id="quiz-settings-heading">Settings</h3>
+    <div class="sub-panel-body">
+      {% include "programmes/partials/field.html" with field=form.pass_mark %}
+      {% include "programmes/partials/field.html" with field=form.time_limit_minutes help="Leave empty for no time limit." %}
+      {% include "programmes/partials/field.html" with field=form.attempts_allowed select=True %}
+      <label class="check-row">{{ form.shuffle_questions }}<span><strong>{{ form.shuffle_questions.label }}</strong><span>Each learner sees the questions in a different order.</span></span></label>
+      <label class="check-row">{{ form.show_answers }}<span><strong>{{ form.show_answers.label }}</strong><span>Learners see the right answers and any explanations.</span></span></label>
+    </div>
+  </section>
+
+  <section class="sub-panel" aria-labelledby="quiz-summary-heading">
+    <h3 class="sub-panel-title" id="quiz-summary-heading">Summary</h3>
+    <dl class="sub-panel-body summary-list">
+      <div><dt>Questions</dt><dd><span data-summary-mcq>0</span> multiple choice · <span data-summary-theory>0</span> theory</dd></div>
+      <div><dt>Total marks</dt><dd data-summary-marks>0</dd></div>
+    </dl>
+  </section>
+</form>
+
+<template id="question-template">
+  <section class="question-card" data-question>
+    <header class="question-card-head">
+      <h4 class="question-card-title"><span data-question-label>Question</span> <span class="question-kind" data-question-kind></span></h4>
+      <label class="question-marks">Marks <input type="number" min="1" max="100" value="1" data-q-marks></label>
+      <button type="button" class="icon-action" data-q-up aria-label="Move question up" title="Move up">{% include "dashboard/partials/icon.html" with name="arrow-up" size=18 %}</button>
+      <button type="button" class="icon-action" data-q-down aria-label="Move question down" title="Move down">{% include "dashboard/partials/icon.html" with name="arrow-down" size=18 %}</button>
+      <button type="button" class="icon-action icon-action--danger" data-q-remove aria-label="Delete question" title="Delete">{% include "dashboard/partials/icon.html" with name="trash" size=18 %}</button>
+    </header>
+    <div class="question-card-body">
+      <label class="form-field">
+        <span class="form-label">Question <span class="required-mark" aria-hidden="true">*</span></span>
+        <textarea rows="2" maxlength="5000" placeholder="Type the question learners will answer" data-q-text></textarea>
+      </label>
+      <div class="question-image" data-q-image-preview hidden><img alt="Question image" data-q-image><button type="button" class="link-button" data-q-image-remove>Remove image</button></div>
+      <label class="add-tile add-tile--file">{% include "dashboard/partials/icon.html" with name="image" size=20 %}<span data-q-image-label>Upload image</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" class="visually-hidden" data-q-file></label>
+      <div data-q-mcq>
+        <p class="form-label">Answer options <span class="required-mark" aria-hidden="true">*</span></p>
+        <p class="form-help form-help--above">Type in the answer options and select the correct answer.</p>
+        <div class="option-list" data-q-options></div>
+        <div class="option-tools">
+          <button type="button" class="button-outline-primary button-sm" data-q-add-option>{% include "dashboard/partials/icon.html" with name="plus" size=16 %}Add Option</button>
+          <label class="check-option"><input type="checkbox" class="checkbox-input" data-q-multiple> Allow more than one correct answer</label>
+        </div>
+      </div>
+      <label class="form-field">
+        <span class="form-label">Explanation (optional)</span>
+        <input type="text" maxlength="2000" placeholder="Shown after learners answer all questions" data-q-explanation>
+      </label>
+    </div>
+  </section>
+</template>
+{% endwith %}

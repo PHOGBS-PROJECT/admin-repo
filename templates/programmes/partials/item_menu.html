@@ -1,0 +1,16 @@
+{% comment %}Row and header actions for a programme or course. Pass item, kind ("course" or "programme"), detail_url, edit_url.{% endcomment %}
+<a class="menu-item" href="{{ detail_url }}">View {{ kind }}</a>
+{% if can_manage %}
+<a class="menu-item" href="{{ edit_url }}">{% if item.is_draft %}Continue setup{% else %}Edit {{ kind }}{% endif %}</a>
+<form method="post" action="{% url 'programmes:status' kind item.pk %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% if item.is_archived %}
+  <button type="submit" class="menu-item" name="action" value="restore">Restore</button>
+  {% else %}
+  <button type="submit" class="menu-item" name="action" value="archive">Archive</button>
+  {% endif %}
+</form>
+{% if item.is_draft or item.is_archived %}
+<button type="button" class="menu-item menu-item--danger" data-dialog-open="delete-item-dialog" data-action="{% url 'programmes:status' kind item.pk %}" data-name="{{ item }}">Delete</button>
+{% endif %}
+{% endif %}

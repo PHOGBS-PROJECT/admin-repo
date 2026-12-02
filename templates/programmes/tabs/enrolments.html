@@ -1,0 +1,156 @@
+{% comment %}
+Enrolment table, from design/Staff directory(programme & courses)-5.png (course tab) and -25.png (Enrolments page).
+Pass enrol_item (the course or programme) and enrol_noun on detail pages; show_item_column on the Enrolments page.
+{% endcomment %}
+{% load static %}
+<section class="panel" aria-labelledby="enrolments-heading">
+  <div class="panel-title-row">
+    <h3 class="panel-title" id="enrolments-heading">Enrolment Details</h3>
+    {% if can_enrol and enrol_open %}<button type="button" class="button-outline-primary" data-dialog-open="enrol-dialog">{% include "dashboard/partials/icon.html" with name="plus" size=16 %}Enrol Learner</button>{% endif %}
+  </div>
+  <form method="get" class="table-toolbar" role="search" data-filter-form>
+    {% if enrol_item %}<input type="hidden" name="tab" value="enrolments">{% endif %}
+    <div class="input-search">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="enrolment-search">Search enrolments</label>
+      <input id="enrolment-search" type="search" name="q" value="{{ q }}" placeholder="Search learner, organisation{% if show_item_column %}, course{% endif %}…" autocomplete="off" data-search-input>
+    </div>
+    <div class="menu filter-menu" data-menu data-filter-menu>
+      <button type="button" class="button-outline{% if enrolment_filters.count %} is-active{% endif %}" data-menu-button aria-expanded="false" aria-haspopup="true">
+        {% include "dashboard/partials/icon.html" with name="filter" size=18 %}Filter{% if enrolment_filters.count %}<span class="filter-count">{{ enrolment_filters.count }}</span>{% endif %}
+      </button>
+      <div class="menu-panel menu-panel--right filter-panel filter-panel--single" data-menu-panel hidden>
+        <fieldset class="filter-options" data-filter-group>
+          <legend class="visually-hidden">Status</legend>
+          <label class="check-option"><input type="checkbox" class="checkbox-input" data-filter-all{% if not enrolment_filters.statuses %} checked{% endif %}> All status</label>
+          {% for value, label in enrolment_status_choices %}
+          <label class="check-option"><input type="checkbox" class="checkbox-input" name="status" value="{{ value }}"{% if value in enrolment_filters.statuses %} checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        <div class="filter-footer"><button type="submit" class="button-primary button-primary--small">Apply filters</button></div>
+      </div>
+    </div>
+  </form>
+
+  <div data-loading-region>
+  {% if load_error %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">We couldn’t load enrolments</p>
+    <p>Something went wrong. Please try again.</p>
+    <a class="button-primary button-primary--small" href="{{ request.get_full_path }}">Try again</a>
+  </div>
+  {% elif page.object_list %}
+  <div class="table-wrap">
+    <table class="table table--staff">
+      <thead>
+        <tr>
+          <th scope="col">Learner</th>
+          {% if show_item_column %}<th scope="col">Programme / Course</th>{% endif %}
+          <th scope="col">Organisation Type</th>
+          <th scope="col">Enrolled</th>
+          <th scope="col">Attendance / Completion rate</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enrolment in page.object_list %}
+        {% with learner=enrolment.learner org=enrolment.organisation_type %}
+        <tr>
+          <th scope="row">
+            <span class="person">
+              <span class="person-avatar" aria-hidden="true">{{ learner.initials }}</span>
+              <span class="person-text"><span class="person-name">{{ learner.get_full_name|default:learner.email }}</span><span class="person-email">{{ learner.email }}</span></span>
+            </span>
+          </th>
+          {% if show_item_column %}
+          <td>{% if enrolment.course %}<a class="table-link table-link--plain" href="{% url 'programmes:course_detail' enrolment.course_id %}">{{ enrolment.course.title }}</a><span class="cell-sub">Course</span>{% else %}<a class="table-link table-link--plain" href="{% url 'programmes:programme_detail' enrolment.programme_id %}">{{ enrolment.programme.name }}</a><span class="cell-sub">Programme</span>{% endif %}</td>
+          {% endif %}
+          <td>{{ org.0 }}{% if org.1 %}<span class="cell-sub">{{ org.1 }}</span>{% endif %}</td>
+          <td><time datetime="{{ enrolment.enrolled_at|date:'c' }}">{{ enrolment.enrolled_at|date:"d/m/Y" }}</time></td>
+          <td>{{ enrolment.progress }}%</td>
+          <td><span class="status-tag status-tag--{{ enrolment.display_status }}">{{ enrolment.display_status_label }}</span></td>
+          <td class="cell-actions">
+            <div class="menu" data-menu>
+              <button type="button" class="kebab" data-menu-button aria-expanded="false" aria-haspopup="true" aria-label="Actions for {{ learner.email }}">{% include "dashboard/partials/icon.html" with name="kebab" size=18 %}</button>
+              <div class="menu-panel menu-panel--right" data-menu-panel hidden>
+                {% if request.user.is_staff %}<a class="menu-item" href="{% url 'admin:accounts_user_change' learner.pk %}">View profile</a>{% endif %}
+                {% if can_enrol %}
+                <form method="post" action="{% url 'programmes:enrolment_update' enrolment.pk %}">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+                  {% if enrolment.status == "active" %}
+                  <button type="submit" class="menu-item" name="action" value="complete">Mark as completed</button>
+                  <button type="submit" class="menu-item menu-item--danger" name="action" value="withdraw">Withdraw</button>
+                  {% else %}
+                  <button type="submit" class="menu-item" name="action" value="reinstate">Reinstate</button>
+                  {% endif %}
+                </form>
+                {% elif not request.user.is_staff %}<p class="menu-empty">No actions available</p>{% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "people/partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    {% if q or enrolment_filters.count %}
+    <p class="empty-state-title">No enrolments found</p>
+    <p>Try adjusting your search or clearing the filter.</p>
+    <a class="link-button" href="{{ request.path }}{% if enrol_item %}?tab=enrolments{% endif %}">Clear search and filters</a>
+    {% else %}
+    <p class="empty-state-title">No enrolments yet</p>
+    <p>{% if enrol_item and not enrol_open %}This {{ enrol_noun }} can take enrolments once it’s published{% if enrol_item.is_archived %} and restored{% endif %}.{% else %}Learners enrolled on {% if enrol_item %}this {{ enrol_noun }}{% else %}programmes and courses{% endif %} will appear here.{% endif %}</p>
+    {% if can_enrol and enrol_open %}<button type="button" class="button-primary button-primary--small" data-dialog-open="enrol-dialog">Enrol Learner</button>{% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+  </div>
+</section>
+
+{% if can_enrol and enrol_open %}
+<dialog class="modal modal--form" id="enrol-dialog" aria-labelledby="enrol-title">
+  <button type="button" class="modal-close" data-dialog-close aria-label="Close">{% include "dashboard/partials/icon.html" with name="close" %}</button>
+  <h2 class="modal-title" id="enrol-title">Enrol Learner</h2>
+  <p class="modal-text modal-text--center">Enrol learners on a programme or a single course. Learners already enrolled are skipped.</p>
+  <form method="post" action="{% url 'programmes:enrol' %}" class="modal-form" novalidate>
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    {% if enrol_item %}
+    <input type="hidden" name="item" value="{{ enrol_form.item.value }}">
+    <p class="form-section">{{ enrol_item }}</p>
+    {% else %}
+    <div class="form-field">
+      <label class="form-label" for="{{ enrol_form.item.id_for_label }}">{{ enrol_form.item.label }}</label>
+      <div class="select-wrap">{{ enrol_form.item }}</div>
+    </div>
+    {% endif %}
+    <fieldset class="form-field">
+      <legend class="form-label">Learners</legend>
+      {% if enrol_form.learners.field.queryset.exists %}
+      <div class="searchable-list" data-searchable-list>
+        <div class="input-search input-search--block">
+          {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+          <label class="visually-hidden" for="learner-pick-search">Search learners</label>
+          <input id="learner-pick-search" type="search" placeholder="Search learners…" autocomplete="off" data-list-search>
+        </div>
+        <div class="check-list check-list--bordered">
+          {% for learner in enrol_form.learners.field.queryset %}
+          <label class="check-option" data-search-item="{{ learner.get_full_name|lower }} {{ learner.email }} {{ learner.organisation.name|lower }}"><input type="checkbox" class="checkbox-input" name="learners" value="{{ learner.pk }}"> {{ learner.get_full_name|default:learner.email }} <span class="muted-text">{{ learner.email }}{% if learner.organisation %} · {{ learner.organisation.name }}{% endif %}</span></label>
+          {% endfor %}
+          <p class="form-help" data-search-empty hidden>No learners match your search.</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="form-help">There are no active learner accounts yet. Learners join through an organisation or by signing up.</p>
+      {% endif %}
+    </fieldset>
+    <button type="submit" class="button-primary button-primary--block">Enrol</button>
+  </form>
+</dialog>
+{% endif %}

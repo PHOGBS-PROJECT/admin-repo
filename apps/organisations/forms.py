@@ -6,13 +6,14 @@ from decimal import Decimal
 from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.forms import EMAIL_ERRORS
 from apps.accounts.models import Organisation, Role, User, UserManager
 from apps.accounts.validators import IDENTITY_DOCUMENT_ACCEPT, validate_identity_document, validate_phone
 
-from .models import Course, Invoice, Payment, Programme, TrainingArrangement
+from .models import CatalogueStatus, Course, Invoice, Payment, Programme, TrainingArrangement
 
 MAX_LEARNER_EMAILS = 500
 MAX_CSV_BYTES = 5 * 1024 * 1024
@@ -175,9 +176,16 @@ class TrainingArrangementForm(forms.ModelForm):
     def __init__(self, *args, organisation, **kwargs):
         super().__init__(*args, **kwargs)
         self.organisation = organisation
-        self.fields["programme"].queryset = Programme.objects.all()
+        # Drafts and archived items can't be arranged, but an arrangement
+        # keeps showing the ones it already has.
+        offered = ~Q(status__in=[CatalogueStatus.DRAFT, CatalogueStatus.ARCHIVED])
+        programme_q, course_q = offered, offered
+        if self.instance.pk:
+            programme_q |= Q(pk=self.instance.programme_id)
+            course_q |= Q(pk__in=self.instance.courses.values("pk"))
+        self.fields["programme"].queryset = Programme.objects.filter(programme_q)
         self.fields["programme"].empty_label = "No programme (stand-alone courses)"
-        self.fields["courses"].queryset = Course.objects.select_related("programme")
+        self.fields["courses"].queryset = Course.objects.filter(course_q).distinct()
         self.fields["courses"].error_messages["required"] = "Choose at least one course"
         self.fields["learners"].queryset = User.objects.filter(
             organisation=organisation, role=Role.LEARNER

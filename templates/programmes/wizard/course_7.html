@@ -1,0 +1,5 @@
+<form id="wizard-form" method="post" class="wizard-form" novalidate>
+  {% csrf_token %}
+  <p class="setup-lede">Self-paced courses don’t need an instructor; add a facilitator only if PHOGBS assigns one.{% if needs_instructor %} <strong>This course has live classes, so it needs an instructor.</strong> They run every live session, and learners see their name on the class.{% endif %}</p>
+  {% include "programmes/partials/instructor_picker.html" with form=forms.instructor %}
+</form>

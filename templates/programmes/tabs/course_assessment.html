@@ -1,0 +1,41 @@
+{% load static %}
+<section class="panel" aria-labelledby="assessment-heading">
+  <div class="panel-title-row">
+    <h3 class="panel-title" id="assessment-heading">Assessment</h3>
+    {% if can_manage %}<a class="button-outline-primary" href="{% url 'programmes:course_edit' course.pk 6 %}">{% if quiz %}Edit quiz{% else %}Add quiz{% endif %}</a>{% endif %}
+  </div>
+  {% if quiz %}
+  <div class="table-wrap">
+    <table class="table table--staff">
+      <thead>
+        <tr>
+          <th scope="col">Assessment</th>
+          <th scope="col">Type</th>
+          <th scope="col">Questions</th>
+          <th scope="col">Attempts</th>
+          <th scope="col">Pass Mark</th>
+          <th scope="col">Time Limit</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">{{ quiz.display_title }}</th>
+          <td>{{ quiz.get_kind_display }}</td>
+          <td>{{ summary.mcq }} multiple choice · {{ summary.theory }} theory<span class="cell-sub">{{ summary.marks }} mark{{ summary.marks|pluralize }}</span></td>
+          <td>{{ quiz.attempts_label }}</td>
+          <td>{{ quiz.pass_mark }}%</td>
+          <td>{% if quiz.time_limit_minutes %}{{ quiz.time_limit_minutes }} min{% else %}None{% endif %}</td>
+          <td class="cell-actions">{% if quiz.questions.all %}<a class="button-outline-primary button-start" href="{% url 'programmes:course_detail' course.pk %}?tab=content&amp;item=quiz-{{ quiz.pk }}">Preview</a>{% endif %}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">No assessment yet</p>
+    <p>Add multiple choice or theory questions in the course’s Quiz step.</p>
+  </div>
+  {% endif %}
+</section>

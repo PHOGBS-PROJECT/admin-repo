@@ -1,0 +1,21 @@
+{% with form=forms.format %}
+<form id="wizard-form" method="post" class="wizard-form" novalidate>
+  {% csrf_token %}
+  <fieldset class="format-cards">
+    <legend class="visually-hidden">Delivery format</legend>
+    {% for error in form.delivery_format.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+    {% for choice in form.delivery_format %}
+    <label class="format-card">
+      <span class="format-card-icons" aria-hidden="true">
+        {% if choice.data.value == "self_paced" %}<span class="format-icon">{% include "dashboard/partials/icon.html" with name="play" size=24 %}</span>
+        {% elif choice.data.value == "live" %}<span class="format-icon">{% include "dashboard/partials/icon.html" with name="video" size=24 %}</span>
+        {% else %}<span class="format-icon">{% include "dashboard/partials/icon.html" with name="play" size=24 %}</span><span class="format-plus">+</span><span class="format-icon">{% include "dashboard/partials/icon.html" with name="video" size=24 %}</span>{% endif %}
+      </span>
+      <input type="radio" class="radio-input format-card-radio" name="{{ choice.data.name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %}>
+      <span class="format-card-title">{% if choice.data.value == "self_paced" %}Self-Paced{% elif choice.data.value == "live" %}Live Classes{% else %}Mixed Classes{% endif %}</span>
+      <span class="format-card-text">{% if choice.data.value == "self_paced" %}Learners access recorded lessons and complete the course at their own pace.{% elif choice.data.value == "live" %}Learners attend instructor-led online classes according to a scheduled timetable.{% else %}Learners combine recorded lessons they complete at their own pace with scheduled instructor-led online classes.{% endif %}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+</form>
+{% endwith %}

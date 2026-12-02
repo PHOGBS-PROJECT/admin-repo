@@ -1,0 +1,27 @@
+{% comment %}Filter menu for the programme and course lists (status, format). Sits inside the GET form.{% endcomment %}
+<div class="menu filter-menu" data-menu data-filter-menu>
+  <button type="button" class="button-outline{% if filters.count %} is-active{% endif %}" data-menu-button aria-expanded="false" aria-haspopup="true">
+    {% include "dashboard/partials/icon.html" with name="filter" size=18 %}Filter{% if filters.count %}<span class="filter-count">{{ filters.count }}</span>{% endif %}
+  </button>
+  <div class="menu-panel menu-panel--right filter-panel" data-menu-panel hidden>
+    <div class="filter-categories" role="tablist" aria-label="Filter by">
+      <button type="button" class="filter-category is-selected" role="tab" aria-selected="true" aria-controls="filter-status" data-filter-category>Status{% include "dashboard/partials/icon.html" with name="chevron-right" size=18 %}</button>
+      <button type="button" class="filter-category" role="tab" aria-selected="false" aria-controls="filter-format" data-filter-category>Format{% include "dashboard/partials/icon.html" with name="chevron-right" size=18 %}</button>
+    </div>
+    <fieldset class="filter-options" id="filter-status" role="tabpanel" data-filter-group>
+      <legend class="visually-hidden">Status</legend>
+      <label class="check-option"><input type="checkbox" class="checkbox-input" data-filter-all{% if not filters.statuses %} checked{% endif %}> All status</label>
+      {% for value, label in status_choices %}
+      <label class="check-option"><input type="checkbox" class="checkbox-input" name="status" value="{{ value }}"{% if value in filters.statuses %} checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset class="filter-options" id="filter-format" role="tabpanel" data-filter-group hidden>
+      <legend class="visually-hidden">Format</legend>
+      <label class="check-option"><input type="checkbox" class="checkbox-input" data-filter-all{% if not filters.formats %} checked{% endif %}> All formats</label>
+      {% for value, label in format_choices %}
+      <label class="check-option"><input type="checkbox" class="checkbox-input" name="format" value="{{ value }}"{% if value in filters.formats %} checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <div class="filter-footer"><button type="submit" class="button-primary button-primary--small">Apply filters</button></div>
+  </div>
+</div>

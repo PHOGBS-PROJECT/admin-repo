@@ -1,0 +1,119 @@
+{% extends "dashboard/app.html" %}
+{% comment %}One programme. Follows the course pages' layout (no separate programme design).{% endcomment %}
+{% load static money %}
+
+{% block title %}{{ programme.name }}{% endblock %}
+{% block breadcrumb %}<li><span>Academic Management</span></li><li><a href="{% url 'programmes:programmes' %}">Programmes &amp; Courses</a></li><li><a href="{% url 'programmes:programmes' %}">Programmes</a></li><li><span aria-current="page">{{ programme.name }}</span></li>{% endblock %}
+
+{% block page %}
+<header class="page-header">
+  <div class="page-title-row">
+    <a class="back-link" href="{% url 'programmes:programmes' %}" aria-label="Back to Programmes">{% include "dashboard/partials/icon.html" with name="arrow-left" size=28 %}</a>
+    <div>
+      <h1 class="page-title">Programmes</h1>
+      <p class="page-lede">Manage programmes and the courses that make them up</p>
+    </div>
+  </div>
+  {% if can_manage %}<a class="button-primary" href="{% url 'programmes:programme_create' %}">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Programme</a>{% endif %}
+</header>
+
+<div class="item-heading">
+  <h2 class="item-title">{{ programme.name }} {% if programme.is_draft or programme.is_archived %}{% include "programmes/partials/catalogue_status.html" with item=programme %}{% endif %}</h2>
+  {% if can_manage %}
+  <div class="item-actions">
+    <a class="button-outline" href="{% url 'programmes:programme_edit' programme.pk programme.wizard_step|default:1 %}">{% if programme.is_draft %}Continue Setup{% else %}Edit Programme{% endif %}</a>
+    <form method="post" action="{% url 'programmes:status' 'programme' programme.pk %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      {% if programme.is_archived %}<button type="submit" class="button-outline-warning" name="action" value="restore">Restore</button>
+      {% else %}<button type="submit" class="button-outline-warning" name="action" value="archive">Archive</button>{% endif %}
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if programme.is_draft and problems %}
+<div class="notice notice--info" role="status">
+  <p><strong>This programme is a draft.</strong> Before it can be published:</p>
+  <ul>{% for step, problem in problems %}<li>{{ problem }}{% if can_manage %} <a href="{% url 'programmes:programme_edit' programme.pk step %}">Go to step {{ step }}</a>{% endif %}</li>{% endfor %}</ul>
+</div>
+{% elif programme.is_draft and can_manage %}
+<div class="notice notice--info" role="status"><p><strong>This programme is ready to publish.</strong> <a href="{% url 'programmes:programme_edit' programme.pk 5 %}">Review and create the programme</a>.</p></div>
+{% endif %}
+
+<nav class="segment-tabs segment-tabs--wide" aria-label="Programme sections">
+  {% for value, label in tabs %}
+  <a class="segment-tab{% if value == tab %} is-selected{% endif %}" href="{% url 'programmes:programme_detail' programme.pk %}?tab={{ value }}"{% if value == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if tab == "overview" %}
+{% include "programmes/partials/metrics.html" %}
+<div class="overview-grid">
+  <div class="overview-main">
+    <section class="panel" aria-labelledby="description-heading">
+      <div class="panel-title-row"><h3 class="panel-title" id="description-heading">Programme Description</h3></div>
+      <div class="panel-body prose">{% if programme.description %}{{ programme.description|linebreaks }}{% else %}<p class="muted-text">No description yet.</p>{% endif %}</div>
+    </section>
+    {% include "programmes/partials/text_list.html" with heading="Learning Objectives" items=programme.objectives intro="By the end of this programme, learners should be able to:" empty="No learning objectives yet." %}
+    {% include "programmes/partials/text_list.html" with heading="Learning Outcomes" items=programme.outcomes intro="By the end of this programme, learners should be able to:" empty="No learning outcomes yet." %}
+  </div>
+  <aside class="overview-side">
+    <div class="cover-image">
+      {% if programme.thumbnail %}<img src="{% url 'programmes:file' 'programme-thumbnail' programme.pk %}" alt="">
+      {% else %}<div class="cover-placeholder" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="programme" size=48 %}</div>{% endif %}
+    </div>
+    <section class="info-card" aria-labelledby="programme-info-heading">
+      <h3 class="info-card-title" id="programme-info-heading">Programme Information</h3>
+      <dl>
+        <div><dt>Programme Name</dt><dd>{{ programme.name }}</dd></div>
+        <div><dt>Category</dt><dd>{{ programme.get_category_display|default:"—" }}</dd></div>
+        <div><dt>Level</dt><dd>{{ programme.get_level_display|default:"—" }}</dd></div>
+        <div><dt>Estimated Time</dt><dd>{{ programme.duration_display }}</dd></div>
+        <div><dt>Delivery Format</dt><dd>{% include "programmes/partials/format_badge.html" with format=programme.delivery_formats %}</dd></div>
+        <div><dt>Courses</dt><dd>{{ programme.courses.all|length }}</dd></div>
+        <div><dt>Price per learner</dt><dd class="info-strong">{% if programme.price is not None %}{{ programme.price|naira }}{% else %}—{% endif %}<span class="cell-sub">{% if programme.has_package_price %}Package price{% elif programme.has_package_price is not None %}Sum of course prices{% endif %}</span></dd></div>
+        <div><dt>Status</dt><dd>{% include "programmes/partials/catalogue_status.html" with item=programme %}</dd></div>
+        <div><dt>Coordinator</dt><dd>{% if programme.instructor %}{{ programme.instructor.get_full_name|default:programme.instructor.email }}{% else %}—{% endif %}</dd></div>
+        <div><dt>Created on</dt><dd>{{ programme.created_at|date:"d/m/Y" }}</dd></div>
+        <div><dt>Last updated</dt><dd>{{ programme.updated_at|date:"d/m/Y" }}</dd></div>
+      </dl>
+    </section>
+  </aside>
+</div>
+
+{% elif tab == "courses" %}
+<section class="panel" aria-labelledby="courses-heading">
+  <div class="panel-title-row">
+    <h3 class="panel-title" id="courses-heading">Courses in this programme</h3>
+    {% if can_manage %}<a class="button-outline-primary" href="{% url 'programmes:programme_edit' programme.pk 3 %}">Change courses</a>{% endif %}
+  </div>
+  {% if courses %}
+  <div class="table-wrap">
+    <table class="table table--staff">
+      <thead><tr><th scope="col">Course</th><th scope="col">Format</th><th scope="col">Price per learner</th><th scope="col">Est. Duration</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for course in courses %}
+        <tr>
+          <th scope="row"><a class="table-link table-link--plain" href="{% url 'programmes:course_detail' course.pk %}">{{ course.title }}</a>{% if course.code %}<span class="cell-sub">{{ course.code }}</span>{% endif %}</th>
+          <td>{% include "programmes/partials/format_badge.html" with format=course.delivery_format %}</td>
+          <td class="cell-strong">{% if course.price is not None %}{{ course.price|naira }}{% else %}—{% endif %}</td>
+          <td>{{ course.duration_display }}</td>
+          <td>{% include "programmes/partials/catalogue_status.html" with item=course %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">No courses yet</p>
+    <p>Add existing courses to this programme, or create new ones.</p>
+  </div>
+  {% endif %}
+</section>
+
+{% else %}
+{% include "programmes/tabs/enrolments.html" with enrol_item=programme enrol_noun="programme" %}
+{% endif %}
+{% endblock %}

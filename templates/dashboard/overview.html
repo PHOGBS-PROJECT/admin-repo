@@ -98,7 +98,7 @@ has the design's empty state for when there's no data.
     <div class="panel-body">
       <ul class="quick-actions">
         <li><a class="quick-action" href="{% url 'people:directory' %}?add=1"><span class="quick-action-icon">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}</span>Invite Staff</a></li>
-        <li><a class="quick-action" href="{% url 'dashboard:coming_soon' 'programmes' %}"><span class="quick-action-icon">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}</span>Create Programme</a></li>
+        <li><a class="quick-action" href="{% url 'programmes:programme_create' %}"><span class="quick-action-icon">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}</span>Create Programme</a></li>
         <li><a class="quick-action" href="{% url 'dashboard:coming_soon' 'learners' %}"><span class="quick-action-icon">{% include "dashboard/partials/icon.html" with name="list" size=18 %}</span>View Learners</a></li>
         <li><a class="quick-action" href="{% url 'dashboard:coming_soon' 'reports' %}"><span class="quick-action-icon">{% include "dashboard/partials/icon.html" with name="report" size=18 %}</span>View Reports</a></li>
       </ul>
@@ -141,7 +141,7 @@ has the design's empty state for when there's no data.
 <section class="panel" aria-labelledby="programmes-heading" data-programme-table>
   <div class="panel-title-row">
     <h2 class="panel-title" id="programmes-heading">Programme Performance</h2>
-    <a class="panel-link" href="{% url 'dashboard:coming_soon' 'programmes' %}">View all programmes</a>
+    <a class="panel-link" href="{% url 'programmes:programmes' %}">View all programmes</a>
   </div>
   <div class="table-toolbar">
     <div class="input-search">
@@ -188,8 +188,8 @@ has the design's empty state for when there's no data.
                 {% include "dashboard/partials/icon.html" with name="kebab" size=18 %}
               </button>
               <div class="menu-panel menu-panel--right" data-menu-panel hidden>
-                <a class="menu-item" href="{% url 'dashboard:coming_soon' 'programmes' %}">View programme</a>
-                <a class="menu-item" href="{% url 'dashboard:coming_soon' 'enrolments' %}">View enrolments</a>
+                <a class="menu-item" href="{% url 'programmes:programmes' %}">View programmes</a>
+                <a class="menu-item" href="{% url 'programmes:enrolments' %}">View enrolments</a>
               </div>
             </div>
           </td>

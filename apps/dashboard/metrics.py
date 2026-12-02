@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import STAFF_ROLES, Invitation, User
+from apps.programmes.queries import active_programme_count
 
 
 def greeting(now):
@@ -90,7 +91,7 @@ def attention_items(staff, sample):
             "title": "Enrolments awaiting review",
             "text": "12 learner enrolments need a decision.",
             "link_text": "Review enrolments",
-            "url": soon("enrolments"),
+            "url": reverse("programmes:enrolments"),
         })
     return items
 
@@ -147,8 +148,8 @@ def overview_context(user, sample):
 
     metrics = [
         {"label": "Active Programmes", "icon": "programme",
-         **(figures["programmes"] if sample else empty_metric),
-         "link_text": "View programmes", "url": soon("programmes")},
+         **(figures["programmes"] if sample else {"value": f"{active_programme_count():,}", "delta": flat}),
+         "link_text": "View programmes", "url": reverse("programmes:programmes")},
         {"label": "Revenue", "icon": "wallet",
          **(figures["revenue"] if sample else {"value": "₦0", "delta": flat}),
          "link_text": "View revenue", "url": soon("transactions")},

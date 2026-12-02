@@ -1,0 +1,5 @@
+<form id="wizard-form" method="post" class="wizard-form" novalidate>
+  {% csrf_token %}
+  {% include "programmes/partials/list_inputs.html" with name="objectives" label="Learning Objectives" required=True help="By the end of this programme, learners should be able to:" values=lists.objectives placeholder="Enter learning objective (e.g. Understand the basis of Petroleum Economics)" add_label="Add Objective" %}
+  {% include "programmes/partials/list_inputs.html" with name="outcomes" label="Learning Outcomes" required=True help="By the end of this programme, learners should be able to:" values=lists.outcomes placeholder="Enter learning outcome (e.g. Explain key petroleum economics concepts)" add_label="Add Outcome" %}
+</form>

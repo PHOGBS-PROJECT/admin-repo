@@ -1,0 +1,16 @@
+{% extends "dashboard/app.html" %}
+{% comment %}Enrolments, from design/Staff directory(programme & courses)-25.png.{% endcomment %}
+
+{% block title %}Enrolments{% endblock %}
+{% block breadcrumb %}<li><span>Academic Management</span></li><li><span aria-current="page">Enrolments</span></li>{% endblock %}
+
+{% block page %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Enrolments</h1>
+    <p class="page-lede">Learner enrolments across all programmes and courses</p>
+  </div>
+  {% if can_enrol %}<button type="button" class="button-primary" data-dialog-open="enrol-dialog">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Enrol Learner</button>{% endif %}
+</header>
+{% include "programmes/tabs/enrolments.html" %}
+{% endblock %}

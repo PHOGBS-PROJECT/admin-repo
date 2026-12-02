@@ -1,0 +1,7 @@
+{% comment %}One form field. Pass field; optional help, required (shows *), select (wraps a select).{% endcomment %}
+<div class="form-field{% if field.errors %} has-error{% endif %}">
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if required %} <span class="required-mark" aria-hidden="true">*</span>{% endif %}</label>
+  {% if help %}<p class="form-help form-help--above" id="{{ field.id_for_label }}-help">{{ help }}</p>{% endif %}
+  {% if select %}<div class="select-wrap">{{ field }}</div>{% else %}{{ field }}{% endif %}
+  {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+</div>

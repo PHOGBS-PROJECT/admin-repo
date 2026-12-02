@@ -1,0 +1,31 @@
+{% comment %}Searchable radio list of instructors (Faculty accounts). Pass form with an "instructor" field.{% endcomment %}
+<fieldset class="form-field">
+  <legend class="form-label">{{ form.instructor.label }}</legend>
+  {% if instructors %}
+  <div class="searchable-list" data-searchable-list>
+    <div class="input-search input-search--block">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="instructor-search">Search instructors</label>
+      <input id="instructor-search" type="search" placeholder="Search instructors…" autocomplete="off" data-list-search>
+    </div>
+    <div class="person-pick-list">
+      <label class="person-pick" data-search-item="no instructor">
+        <input type="radio" class="radio-input" name="instructor" value=""{% if not form.instructor.value %} checked{% endif %}>
+        <span class="person-text"><span class="person-name">No instructor</span><span class="person-email">Learners won’t see a facilitator name</span></span>
+      </label>
+      {% for user in instructors %}
+      <label class="person-pick" data-search-item="{{ user.get_full_name|lower }} {{ user.email }}">
+        <input type="radio" class="radio-input" name="instructor" value="{{ user.pk }}"{% if form.instructor.value|stringformat:"s" == user.pk|stringformat:"s" %} checked{% endif %}>
+        <span class="person-avatar" aria-hidden="true">{{ user.initials }}</span>
+        <span class="person-text"><span class="person-name">{{ user.get_full_name|default:user.email }}</span><span class="person-email">{{ user.email }}</span></span>
+        <span class="role-pill-sm role-pill-sm--faculty">Instructor</span>
+      </label>
+      {% endfor %}
+      <p class="form-help" data-search-empty hidden>No instructors match your search.</p>
+    </div>
+  </div>
+  {% else %}
+  <p class="form-help">There are no active instructors yet. Invite staff with the Faculty / Instructor role from the Staff Directory.</p>
+  {% endif %}
+  {% for error in form.instructor.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+</fieldset>

@@ -8,7 +8,8 @@ Pages fill {% block page %} and may set {% block breadcrumb %}.
 
 {% block styles %}<link rel="stylesheet" href="{% static 'css/app.css' %}">
 <link rel="stylesheet" href="{% static 'css/people.css' %}">
-<link rel="stylesheet" href="{% static 'css/organisations.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/organisations.css' %}">
+<link rel="stylesheet" href="{% static 'css/programmes.css' %}">{% endblock %}
 {% block body_class %}app-page{% endblock %}
 
 {% block body %}
@@ -66,19 +67,19 @@ Pages fill {% block page %} and may set {% block breadcrumb %}.
       <ul>
         {% if levels.programmes != "none" %}
         <li>
-          <details class="nav-group"{% if section == "programmes" or section == "courses" %} open{% endif %}>
-            <summary class="nav-link">
-              {% include "dashboard/partials/icon.html" with name="programme" %}<span class="nav-label">Program &amp; Courses</span>
+          <details class="nav-group"{% if section == "programmes" %} open{% endif %}>
+            <summary class="nav-link{% if section == "programmes" %} is-current-group{% endif %}">
+              {% include "dashboard/partials/icon.html" with name="programme" %}<span class="nav-label">Programme &amp; Courses</span>
               <span class="nav-chevron">{% include "dashboard/partials/icon.html" with name="chevron-down" size=18 %}</span>
             </summary>
             <ul>
-              {% url 'dashboard:coming_soon' 'programmes' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Programmes" sub=True %}
-              {% url 'dashboard:coming_soon' 'courses' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Courses" sub=True %}
+              {% url 'programmes:programmes' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Programmes" sub=True key="programmes" %}
+              {% url 'programmes:courses' as u %}{% include "dashboard/partials/nav_link.html" with url=u label="Courses" sub=True key="courses" %}
             </ul>
           </details>
         </li>
         {% endif %}
-        {% if levels.enrolments != "none" %}{% url 'dashboard:coming_soon' 'enrolments' as u %}{% include "dashboard/partials/nav_link.html" with url=u icon="enrol" label="Enrolments" %}{% endif %}
+        {% if levels.enrolments != "none" %}{% url 'programmes:enrolments' as u %}{% include "dashboard/partials/nav_link.html" with url=u icon="enrol" label="Enrolments" key="enrolments" %}{% endif %}
         {% if levels.course_delivery != "none" %}{% url 'dashboard:coming_soon' 'course-delivery' as u %}{% include "dashboard/partials/nav_link.html" with url=u icon="delivery" label="Course Delivery" %}{% endif %}
         {% if levels.assessments != "none" %}{% url 'dashboard:coming_soon' 'assessments' as u %}{% include "dashboard/partials/nav_link.html" with url=u icon="assessment" label="Assessments" %}{% endif %}
         {% if levels.results != "none" %}{% url 'dashboard:coming_soon' 'results' as u %}{% include "dashboard/partials/nav_link.html" with url=u icon="results" label="Results" %}{% endif %}
@@ -208,4 +209,5 @@ Pages fill {% block page %} and may set {% block breadcrumb %}.
 {% endblock %}
 
 {% block scripts %}<script src="{% static 'js/app.js' %}" defer></script>
-<script src="{% static 'js/people.js' %}" defer></script>{% endblock %}
+<script src="{% static 'js/people.js' %}" defer></script>
+<script src="{% static 'js/programmes.js' %}" defer></script>{% endblock %}

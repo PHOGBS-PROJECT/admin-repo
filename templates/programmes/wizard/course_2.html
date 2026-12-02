@@ -1,0 +1,28 @@
+{% with form=forms.objectives %}
+<form id="wizard-form" method="post" class="wizard-form" novalidate>
+  {% csrf_token %}
+  {% include "programmes/partials/list_inputs.html" with name="objectives" label="Learning Objectives" required=True help="By the end of this course, learners should be able to:" values=lists.objectives placeholder="Enter learning objective (e.g. Understand the basis of Petroleum Economics)" add_label="Add Objective" %}
+  {% include "programmes/partials/list_inputs.html" with name="outcomes" label="Learning Outcomes" required=True help="By the end of this course, learners should be able to:" values=lists.outcomes placeholder="Enter learning outcome (e.g. Explain key petroleum economics concepts)" add_label="Add Outcome" %}
+  {% include "programmes/partials/list_inputs.html" with name="requirements" label="Course Requirements" help="Optional. What learners should have before they start." values=lists.requirements placeholder="e.g. Basic understanding of business or economics" add_label="Add Requirement" %}
+  <fieldset class="form-field">
+    <legend class="form-label">{{ form.prerequisites.label }}</legend>
+    <p class="form-help form-help--above">Courses learners should complete first. Leave empty for no prerequisites.</p>
+    {% if form.prerequisites.field.queryset.exists %}
+    <div class="searchable-list" data-searchable-list>
+      <div class="input-search input-search--block">
+        {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+        <label class="visually-hidden" for="prerequisite-search">Search courses</label>
+        <input id="prerequisite-search" type="search" placeholder="Search courses…" autocomplete="off" data-list-search>
+      </div>
+      <div class="check-list check-list--bordered">
+        {% for choice in form.prerequisites %}<label class="check-option" data-search-item="{{ choice.choice_label|lower }}">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}
+        <p class="form-help" data-search-empty hidden>No courses match your search.</p>
+      </div>
+    </div>
+    {% else %}
+    <p class="form-help">No other courses yet, so there's nothing to require first.</p>
+    {% endif %}
+  </fieldset>
+  {% include "programmes/partials/field.html" with field=form.announcement help="Shown to learners on the course's Announcement tab." %}
+</form>
+{% endwith %}

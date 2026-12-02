@@ -1,0 +1,38 @@
+{% comment %}Add Courses, from .../New programme/courses included*.png.{% endcomment %}
+{% load static money %}
+<form id="wizard-form" method="post" class="wizard-form" novalidate>
+  {% csrf_token %}
+  <p class="form-label">Courses included in this programme <span class="required-mark" aria-hidden="true">*</span></p>
+  <p class="form-help form-help--above">A course can belong to several programmes without being copied. To add a course that doesn’t exist yet, create it first; it will be linked to this programme.</p>
+  {% if course_rows %}
+  <div class="searchable-list course-picker" data-searchable-list>
+    <div class="input-search input-search--block">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="course-search">Search courses</label>
+      <input id="course-search" type="search" placeholder="Search courses by title, code…" autocomplete="off" data-list-search>
+    </div>
+    <div class="course-pick-list">
+      {% for course in course_rows %}
+      <label class="course-pick" data-search-item="{{ course.title|lower }} {{ course.code|lower }}">
+        <input type="checkbox" class="checkbox-input" name="courses" value="{{ course.pk }}"{% if course.pk|stringformat:"s" in selected_courses %} checked{% endif %}>
+        <span class="course-pick-text">
+          <span class="course-pick-title">{{ course.title }}</span>
+          <span class="course-pick-meta">{% if course.code %}{{ course.code }} · {% endif %}{{ course.get_delivery_format_display|default:"Format not set" }}{% if course.duration_value %} · {{ course.duration_display }}{% endif %}</span>
+        </span>
+        {% include "programmes/partials/catalogue_status.html" with item=course %}
+        <span class="course-pick-price">{% if course.price is not None %}{{ course.price|naira }}{% else %}—{% endif %}</span>
+      </label>
+      {% endfor %}
+      <p class="form-help" data-search-empty hidden>No courses match your search.</p>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">No courses yet</p>
+    <p>Create the courses first, then add them to this programme.</p>
+  </div>
+  {% endif %}
+  {% for error in forms.courses.courses.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  <p class="form-help">Can’t find it? <a href="{% url 'programmes:course_create' %}?programme={{ item.pk }}">Create a new course</a> and it will be linked to this programme.</p>
+</form>

@@ -1,0 +1,16 @@
+{% comment %}Quiz preview, from design/Staff directory(programme & courses)-22/23.png. Runs in the browser; nothing is saved.{% endcomment %}
+<div class="quiz-preview" data-quiz-preview>
+  {{ quiz_preview|json_script:"quiz-preview-data" }}
+  <p class="quiz-preview-note">{% include "dashboard/partials/icon.html" with name="info" size=16 %}Preview: answers aren’t saved or graded.</p>
+  <div class="quiz-preview-head">
+    <p class="quiz-counter">Question <strong data-quiz-number>1</strong> of <span data-quiz-total>0</span></p>
+    <p class="quiz-timer" data-quiz-timer hidden aria-live="off"></p>
+  </div>
+  <p class="quiz-instructions" data-quiz-instructions hidden></p>
+  <div data-quiz-stage aria-live="polite"></div>
+  <div class="quiz-nav">
+    <button type="button" class="button-outline-primary button-lg" data-quiz-prev>Previous Question</button>
+    <button type="button" class="button-primary button-lg" data-quiz-next>Next Question</button>
+  </div>
+  <noscript><p class="form-help">Turn on JavaScript to preview this quiz.</p></noscript>
+</div>

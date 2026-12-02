@@ -1,0 +1,122 @@
+{% extends "dashboard/app.html" %}
+{% comment %}Programme & Courses, from design/Staff directory(programme & courses).png (Programmes) and -1.png (Courses).{% endcomment %}
+{% load static money %}
+
+{% block title %}Programme & Courses{% endblock %}
+{% block breadcrumb %}<li><span>Academic Management</span></li><li><a href="{% url 'programmes:programmes' %}">Programme &amp; Courses</a></li><li><span aria-current="page">{% if kind == "programmes" %}Programme{% else %}Courses{% endif %}</span></li>{% endblock %}
+
+{% block page %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Programme &amp; Courses</h1>
+    <p class="page-lede">Manage programmes and courses, and how each one is delivered</p>
+  </div>
+  {% if can_manage %}
+  {% if kind == "programmes" %}
+  <a class="button-primary" href="{% url 'programmes:programme_create' %}">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Programme</a>
+  {% else %}
+  <a class="button-primary" href="{% url 'programmes:course_create' %}">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Course</a>
+  {% endif %}
+  {% endif %}
+</header>
+
+<nav class="segment-tabs segment-tabs--wide" aria-label="Programmes or courses">
+  <a class="segment-tab{% if kind == 'programmes' %} is-selected{% endif %}" href="{% url 'programmes:programmes' %}"{% if kind == "programmes" %} aria-current="page"{% endif %}>Programmes</a>
+  <a class="segment-tab{% if kind == 'courses' %} is-selected{% endif %}" href="{% url 'programmes:courses' %}"{% if kind == "courses" %} aria-current="page"{% endif %}>Courses</a>
+</nav>
+
+<section class="panel" aria-labelledby="list-heading" data-selectable-panel>
+  <div class="panel-title-row"><h2 class="panel-title" id="list-heading">{% if kind == "programmes" %}Programmes{% else %}Courses{% endif %}</h2></div>
+  <form method="get" class="table-toolbar" role="search" data-filter-form>
+    <div class="input-search">
+      {% include "dashboard/partials/icon.html" with name="search" size=18 %}
+      <label class="visually-hidden" for="catalogue-search">Search {{ kind }}</label>
+      <input id="catalogue-search" type="search" name="q" value="{{ filters.q }}" placeholder="{% if kind == 'programmes' %}Search programmes…{% else %}Search courses by title or code…{% endif %}" autocomplete="off" data-search-input>
+    </div>
+    {% include "programmes/partials/catalogue_filter.html" %}
+  </form>
+
+  {% if can_manage %}
+  <form method="post" action="{% url 'programmes:bulk_archive' kind %}" class="selection-bar" data-selection-bar data-bulk-form hidden>
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><span data-bulk-ids></span>
+    <p><span data-selection-count>0</span> selected</p>
+    <div class="selection-actions">
+      <button type="submit" class="button-danger-outline">Archive</button>
+      <button type="button" class="link-button" data-selection-clear>Clear</button>
+    </div>
+  </form>
+  {% endif %}
+
+  <div data-loading-region>
+  {% if load_error %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">We couldn’t load the {{ kind }}</p>
+    <p>Something went wrong. Please try again.</p>
+    <a class="button-primary button-primary--small" href="{{ request.get_full_path }}">Try again</a>
+  </div>
+  {% elif page.object_list %}
+  <div class="table-wrap">
+    <table class="table table--staff table--catalogue">
+      <thead>
+        <tr>
+          <th scope="col" class="cell-select">{% if can_manage %}<input type="checkbox" class="checkbox-input" data-select-all aria-label="Select all on this page">{% endif %}</th>
+          <th scope="col">{% if kind == "programmes" %}Programme{% else %}Courses{% endif %}</th>
+          <th scope="col">Format</th>
+          <th scope="col">Price per learner</th>
+          <th scope="col">Enrolment</th>
+          <th scope="col">Est. Duration</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in page.object_list %}
+        {% if kind == "programmes" %}{% url 'programmes:programme_detail' item.pk as detail_url %}{% url 'programmes:programme_edit' item.pk item.wizard_step as edit_url %}{% else %}{% url 'programmes:course_detail' item.pk as detail_url %}{% url 'programmes:course_edit' item.pk item.wizard_step as edit_url %}{% endif %}
+        <tr data-row>
+          <td class="cell-select">{% if can_manage and not item.is_archived %}<input type="checkbox" class="checkbox-input" name="ids" value="{{ item.pk }}" data-select-row aria-label="Select {{ item }}">{% endif %}</td>
+          <th scope="row" class="cell-title">
+            <a class="table-link table-link--plain" href="{% if item.is_draft and can_manage %}{{ edit_url }}{% else %}{{ detail_url }}{% endif %}">{{ item }}</a>
+            {% if kind == "courses" and item.code %}<span class="cell-sub">{{ item.code }}</span>{% endif %}
+          </th>
+          <td>{% if kind == "programmes" %}{% include "programmes/partials/format_badge.html" with format=item.delivery_formats %}{% else %}{% include "programmes/partials/format_badge.html" with format=item.delivery_format %}{% endif %}</td>
+          <td class="cell-strong">{% if item.price is not None %}{{ item.price|naira }}{% else %}—{% endif %}</td>
+          <td class="cell-strong">{{ item.enrolment_count }}</td>
+          <td class="cell-strong">{{ item.duration_display }}</td>
+          <td>{% include "programmes/partials/catalogue_status.html" %}</td>
+          <td class="cell-actions">
+            <div class="menu" data-menu>
+              <button type="button" class="kebab" data-menu-button aria-expanded="false" aria-haspopup="true" aria-label="Actions for {{ item }}">{% include "dashboard/partials/icon.html" with name="kebab" size=18 %}</button>
+              <div class="menu-panel menu-panel--right" data-menu-panel hidden>
+                {% if kind == "programmes" %}{% include "programmes/partials/item_menu.html" with kind="programme" %}{% else %}{% include "programmes/partials/item_menu.html" with kind="course" %}{% endif %}
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "people/partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    {% if filters.q or filters.count %}
+    <p class="empty-state-title">No {{ kind }} found</p>
+    <p>Try adjusting your search or clearing the filter.</p>
+    <a class="link-button" href="{{ request.path }}">Clear search and filters</a>
+    {% elif kind == "programmes" %}
+    <p class="empty-state-title">No programmes yet</p>
+    <p>A programme groups courses into a complete course of study, with its own objectives and package price.</p>
+    {% if can_manage %}<a class="button-primary button-primary--small" href="{% url 'programmes:programme_create' %}">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Programme</a>{% endif %}
+    {% else %}
+    <p class="empty-state-title">No courses yet</p>
+    <p>Create a course, choose how it's delivered, upload its lessons and set its price.</p>
+    {% if can_manage %}<a class="button-primary button-primary--small" href="{% url 'programmes:course_create' %}">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Course</a>{% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+  </div>
+</section>
+{% include "programmes/partials/delete_dialog.html" %}
+{% endblock %}

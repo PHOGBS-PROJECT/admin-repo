@@ -1,0 +1,10 @@
+{% comment %}Panel with a bulleted list. Pass heading, items; optional intro, empty.{% endcomment %}
+<section class="panel">
+  <div class="panel-title-row"><h3 class="panel-title">{{ heading }}</h3></div>
+  <div class="panel-body prose">
+    {% if items %}
+    {% if intro %}<p>{{ intro }}</p>{% endif %}
+    <ul class="bullet-list">{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted-text">{{ empty }}</p>{% endif %}
+  </div>
+</section>

@@ -1,0 +1,13 @@
+{% if can_manage %}
+<dialog class="modal modal--compact" id="delete-item-dialog" aria-labelledby="delete-item-title" data-choice-dialog>
+  <button type="button" class="modal-close" data-dialog-close aria-label="Close">{% include "dashboard/partials/icon.html" with name="close" %}</button>
+  <span class="modal-icon modal-icon--danger" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="trash" size=26 %}</span>
+  <h2 class="modal-title" id="delete-item-title">Delete <span data-fill="name">this item</span>?</h2>
+  <p class="modal-text modal-text--center">This permanently removes it and all of its content. Items with enrolments or training arrangements can only be archived.</p>
+  <form method="post" class="modal-actions" data-dialog-form>
+    {% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="next" value="{{ next }}">
+    <button type="button" class="button-outline" data-dialog-close>Cancel</button>
+    <button type="submit" class="button-danger">Delete</button>
+  </form>
+</dialog>
+{% endif %}

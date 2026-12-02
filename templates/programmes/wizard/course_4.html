@@ -1,0 +1,134 @@
+{% comment %}
+Delivery Setup, from .../New course/delivery format-2…11.png and delivery format/upload *.png.
+Module and lesson changes are separate forms; the wizard form holds the live schedule.
+{% endcomment %}
+{% load catalogue %}
+{% if not item.delivery_format %}
+<form id="wizard-form" method="post">{% csrf_token %}</form>
+<div class="empty-state empty-state--table">
+  <p class="empty-state-title">Choose a delivery format first</p>
+  <p>The setup depends on whether the course is self-paced, live or mixed.</p>
+  <a class="button-primary button-primary--small" href="{{ step_urls|get_item:3 }}">Go to Delivery Format</a>
+</div>
+{% else %}
+{% url 'programmes:course_edit' item.pk 4 as here %}
+{% if item.delivery_format == "mixed" %}
+<nav class="segment-tabs segment-tabs--wide segment-tabs--inline" aria-label="Delivery setup">
+  <a class="segment-tab{% if delivery_tab == 'recorded' %} is-selected{% endif %}" href="{{ here }}?tab=recorded"{% if delivery_tab == "recorded" %} aria-current="page"{% endif %}>Self-Paced Classes</a>
+  <a class="segment-tab{% if delivery_tab == 'live' %} is-selected{% endif %}" href="{{ here }}?tab=live"{% if delivery_tab == "live" %} aria-current="page"{% endif %}>Live Classes</a>
+</nav>
+{% endif %}
+
+{% if item.has_recorded and delivery_tab == "recorded" or item.delivery_format == "self_paced" %}
+<form id="wizard-form" method="post">{% csrf_token %}<input type="hidden" name="tab" value="recorded"></form>
+<div class="setup-section">
+  <h3 class="setup-title">Recorded Modules</h3>
+  <p class="form-help">Add as many modules as you need and upload lessons into each one. The course quiz is set up in the Quiz step.</p>
+
+  {% for module in modules %}
+  <section class="module-card" id="module-{{ module.pk }}" aria-labelledby="module-title-{{ module.pk }}">
+    <header class="module-card-head">
+      <div>
+        <p class="module-card-number">Module {{ forloop.counter }}</p>
+        <h4 class="module-card-title" id="module-title-{{ module.pk }}">{{ module.title }}</h4>
+      </div>
+      <div class="module-card-actions">
+        <form method="post">
+          {% csrf_token %}<input type="hidden" name="module_id" value="{{ module.pk }}"><input type="hidden" name="tab" value="recorded">
+          {% if not forloop.first %}<button type="submit" class="icon-action" name="action" value="move_module_up" aria-label="Move {{ module.title }} up" title="Move up">{% include "dashboard/partials/icon.html" with name="arrow-up" size=18 %}</button>{% endif %}
+          {% if not forloop.last %}<button type="submit" class="icon-action" name="action" value="move_module_down" aria-label="Move {{ module.title }} down" title="Move down">{% include "dashboard/partials/icon.html" with name="arrow-down" size=18 %}</button>{% endif %}
+        </form>
+        <details class="inline-popover">
+          <summary class="icon-action" aria-label="Rename {{ module.title }}" title="Rename">{% include "dashboard/partials/icon.html" with name="edit" size=18 %}</summary>
+          <form method="post" class="inline-popover-panel">
+            {% csrf_token %}<input type="hidden" name="module_id" value="{{ module.pk }}"><input type="hidden" name="tab" value="recorded">
+            <label class="form-label" for="rename-{{ module.pk }}">Module title</label>
+            <input id="rename-{{ module.pk }}" type="text" name="module-title" value="{{ module.title }}" maxlength="200" required>
+            <button type="submit" class="button-primary button-primary--small" name="action" value="rename_module">Save</button>
+          </form>
+        </details>
+        <details class="inline-popover">
+          <summary class="icon-action icon-action--danger" aria-label="Remove {{ module.title }}" title="Remove module">{% include "dashboard/partials/icon.html" with name="close" size=18 %}</summary>
+          <form method="post" class="inline-popover-panel">
+            {% csrf_token %}<input type="hidden" name="module_id" value="{{ module.pk }}"><input type="hidden" name="tab" value="recorded">
+            <p>Remove this module and its {{ module.lessons.all|length }} lesson{{ module.lessons.all|length|pluralize }}?</p>
+            <button type="submit" class="button-danger button-primary--small" name="action" value="delete_module">Remove module</button>
+          </form>
+        </details>
+      </div>
+    </header>
+
+    {% if module.lessons.all %}
+    <ul class="lesson-list">
+      {% for lesson in module.lessons.all %}
+      <li class="lesson-row">
+        <span class="lesson-icon lesson-icon--{{ lesson.kind }}" aria-hidden="true">{% if lesson.kind == "video" %}{% include "dashboard/partials/icon.html" with name="play" size=20 %}{% else %}{% include "dashboard/partials/icon.html" with name="reading" size=20 %}{% endif %}</span>
+        <span class="lesson-text"><span class="lesson-title">{{ lesson.title }}</span><span class="lesson-meta">{{ lesson.kind_label }} • {{ lesson.duration_display }}{% if lesson.file_name %} • {{ lesson.file_name }}{% endif %}</span></span>
+        <span class="lesson-actions">
+          <a class="icon-action" href="{{ here }}?lesson={{ lesson.pk }}&amp;tab=recorded#module-{{ module.pk }}" aria-label="Edit {{ lesson.title }}" title="Edit">{% include "dashboard/partials/icon.html" with name="edit" size=18 %}</a>
+          <form method="post">
+            {% csrf_token %}<input type="hidden" name="lesson_id" value="{{ lesson.pk }}"><input type="hidden" name="tab" value="recorded">
+            {% if not forloop.first %}<button type="submit" class="icon-action" name="action" value="move_lesson_up" aria-label="Move {{ lesson.title }} up" title="Move up">{% include "dashboard/partials/icon.html" with name="arrow-up" size=18 %}</button>{% endif %}
+            {% if not forloop.last %}<button type="submit" class="icon-action" name="action" value="move_lesson_down" aria-label="Move {{ lesson.title }} down" title="Move down">{% include "dashboard/partials/icon.html" with name="arrow-down" size=18 %}</button>{% endif %}
+            <button type="submit" class="icon-action icon-action--danger" name="action" value="delete_lesson" aria-label="Remove {{ lesson.title }}" title="Remove">{% include "dashboard/partials/icon.html" with name="trash" size=18 %}</button>
+          </form>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if lesson_form and lesson_module == module.pk %}
+      {% include "programmes/partials/lesson_form.html" %}
+    {% else %}
+      {% if not module.lessons.all %}<p class="form-help form-help--italic">No lessons yet. Add a video or document.</p>{% endif %}
+      <div class="add-tiles">
+        <a class="add-tile" href="{{ here }}?module={{ module.pk }}&amp;add=video&amp;tab=recorded#module-{{ module.pk }}">{% include "dashboard/partials/icon.html" with name="upload-arrow" size=20 %}<span>Upload Video</span></a>
+        <a class="add-tile" href="{{ here }}?module={{ module.pk }}&amp;add=document&amp;tab=recorded#module-{{ module.pk }}">{% include "dashboard/partials/icon.html" with name="upload-arrow" size=20 %}<span>Upload Document</span></a>
+        <a class="add-tile" href="{{ here }}?module={{ module.pk }}&amp;add=page&amp;tab=recorded#module-{{ module.pk }}">{% include "dashboard/partials/icon.html" with name="plus" size=20 %}<span>Create Document</span></a>
+      </div>
+    {% endif %}
+  </section>
+  {% empty %}
+  <p class="form-help form-help--italic">No modules yet. Add the first module below.</p>
+  {% endfor %}
+
+  <form method="post" class="add-module" novalidate>
+    {% csrf_token %}<input type="hidden" name="tab" value="recorded">
+    <label class="form-label" for="{{ module_form.title.id_for_label }}">New module title</label>
+    <div class="add-module-row">
+      {{ module_form.title }}
+      <button type="submit" class="button-outline button-add-module" name="action" value="add_module">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Module</button>
+    </div>
+    {% for error in module_form.title.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </form>
+</div>
+{% endif %}
+
+{% if item.has_live and delivery_tab == "live" or item.delivery_format == "live" %}
+{% with form=forms.live %}
+<form id="wizard-form" method="post" class="wizard-form setup-section" novalidate>
+  {% csrf_token %}<input type="hidden" name="live_section" value="1"><input type="hidden" name="tab" value="live">
+  <h3 class="setup-title">Live Classes</h3>
+  <p class="form-help">Set one meeting room, then choose the days and times classes run.</p>
+  <div class="form-grid-2">
+    {% include "programmes/partials/field.html" with field=form.live_start_date %}
+    {% include "programmes/partials/field.html" with field=form.live_weeks help="Classes run for this many weeks." %}
+    {% include "programmes/partials/field.html" with field=form.live_session_start %}
+    {% include "programmes/partials/field.html" with field=form.live_session_end %}
+  </div>
+  <fieldset class="form-field">
+    <legend class="form-label">{{ form.live_days.label }}</legend>
+    <div class="day-picker">
+      {% for choice in form.live_days %}
+      <label class="day-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+    {% for error in form.live_days.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </fieldset>
+  {% include "programmes/partials/field.html" with field=form.meeting_platform select=True %}
+  {% include "programmes/partials/field.html" with field=form.meeting_link help="Every session uses this one link. Paste the meeting link from Zoom, Google Meet or Microsoft Teams." %}
+</form>
+{% endwith %}
+{% endif %}
+{% endif %}

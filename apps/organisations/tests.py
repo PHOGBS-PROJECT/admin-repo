@@ -157,8 +157,9 @@ class LearnerTests(OrganisationTestCase):
 class TrainingAndPaymentTests(OrganisationTestCase):
     def setUp(self):
         super().setUp()
-        self.programme = Programme.objects.create(name="Oil & Gas Management")
-        self.course = Course.objects.create(title="Pipeline Economics", programme=self.programme)
+        self.programme = Programme.objects.create(name="Oil & Gas Management", status="active")
+        self.course = Course.objects.create(title="Pipeline Economics", status="active")
+        self.course.programmes.add(self.programme)
         self.learner = make("learner@noc.com", Role.LEARNER, org=self.corp)
 
     def create_arrangement(self, amount="370000"):
@@ -188,6 +189,12 @@ class TrainingAndPaymentTests(OrganisationTestCase):
         arrangement.refresh_from_db()
         self.assertEqual(arrangement.notes, "Changed")
         self.assertEqual(arrangement.learners.count(), 0)
+
+    def test_drafts_are_not_offered(self):
+        Course.objects.create(title="Unfinished Draft Course")
+        response = self.detail("training")
+        self.assertContains(response, "Pipeline Economics")
+        self.assertNotContains(response, "Unfinished Draft Course")
 
     def test_arrangement_needs_a_course(self):
         self.client.post(reverse("organisations:create_arrangement", args=[self.corp.pk]),

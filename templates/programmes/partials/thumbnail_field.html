@@ -1,0 +1,18 @@
+{% comment %}Thumbnail upload. Pass form, item, noun ("course" or "programme").{% endcomment %}
+<div class="form-field{% if form.thumbnail.errors %} has-error{% endif %}">
+  <p class="form-label">{{ form.thumbnail.label }}</p>
+  <p class="form-help form-help--above">Upload an image to represent this {{ noun }}. Use a high-quality image that reflects the subject of the {{ noun }}.</p>
+  {% if item.thumbnail %}
+  <div class="thumbnail-current">
+    <img src="{% url 'programmes:file' noun|add:'-thumbnail' item.pk %}" alt="Current thumbnail" width="120" height="68">
+    <label class="check-option"><input type="checkbox" class="checkbox-input" name="remove_thumbnail" value="on"> Remove thumbnail</label>
+  </div>
+  {% endif %}
+  <div class="small-upload">
+    <span class="small-upload-icon" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="upload" %}</span>
+    <span class="small-upload-text"><strong>{% if item.thumbnail %}Replace thumbnail image{% else %}Upload thumbnail image{% endif %}</strong><span data-file-name>JPG, PNG, WEBP format • Max. 5MB</span></span>
+    <label class="button-primary button-primary--small" for="{{ form.thumbnail.id_for_label }}">Upload</label>
+    <span class="visually-hidden">{{ form.thumbnail }}</span>
+  </div>
+  {% for error in form.thumbnail.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+</div>

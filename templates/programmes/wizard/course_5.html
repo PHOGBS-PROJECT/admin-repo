@@ -1,0 +1,21 @@
+{% with form=forms.pricing %}
+<form id="wizard-form" method="post" class="wizard-form" novalidate>
+  {% csrf_token %}
+  <p class="setup-lede">Course pricing is used when calculating individual enrolment costs and corporate training arrangements.</p>
+  {% if item.delivery_format %}
+  <div class="format-card format-card--static">
+    <span class="format-card-icons" aria-hidden="true">
+      {% if item.delivery_format == "live" %}<span class="format-icon">{% include "dashboard/partials/icon.html" with name="video" size=24 %}</span>
+      {% elif item.delivery_format == "mixed" %}<span class="format-icon">{% include "dashboard/partials/icon.html" with name="play" size=24 %}</span><span class="format-plus">+</span><span class="format-icon">{% include "dashboard/partials/icon.html" with name="video" size=24 %}</span>
+      {% else %}<span class="format-icon">{% include "dashboard/partials/icon.html" with name="play" size=24 %}</span>{% endif %}
+    </span>
+    <span class="format-card-title">{% if item.delivery_format == "self_paced" %}Self-Paced{% elif item.delivery_format == "live" %}Live Classes{% else %}Mixed Classes{% endif %}</span>
+  </div>
+  {% endif %}
+  <div class="form-field{% if form.price.errors %} has-error{% endif %}">
+    <label class="form-label" for="{{ form.price.id_for_label }}">{{ form.price.label }} <span class="required-mark" aria-hidden="true">*</span></label>
+    <div class="input-prefix"><span aria-hidden="true">₦</span>{{ form.price }}</div>
+    {% for error in form.price.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </div>
+</form>
+{% endwith %}

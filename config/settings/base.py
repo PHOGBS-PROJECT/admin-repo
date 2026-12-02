@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.dashboard",
     "apps.people",
     "apps.organisations",
+    "apps.programmes",
 ]
 
 MIDDLEWARE = [

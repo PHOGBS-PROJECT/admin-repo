@@ -1,0 +1,15 @@
+{% comment %}Repeated text inputs (objectives, outcomes…). Pass name, label, help, values, placeholder, add_label, required.{% endcomment %}
+<fieldset class="form-field list-field" data-list-field>
+  <legend class="form-label">{{ label }}{% if required %} <span class="required-mark" aria-hidden="true">*</span>{% endif %}</legend>
+  {% if help %}<p class="form-help form-help--above">{{ help }}</p>{% endif %}
+  <div class="list-rows" data-list-rows>
+    {% for value in values %}
+    <div class="list-row" data-list-row>
+      <label class="visually-hidden" for="{{ name }}-{{ forloop.counter }}">{{ label }} {{ forloop.counter }}</label>
+      <input id="{{ name }}-{{ forloop.counter }}" type="text" name="{{ name }}" value="{{ value }}" maxlength="300" placeholder="{{ placeholder }}">
+      <button type="button" class="icon-remove" data-list-remove aria-label="Remove">{% include "dashboard/partials/icon.html" with name="close" size=18 %}</button>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="button" class="button-outline-primary button-sm" data-list-add>{% include "dashboard/partials/icon.html" with name="plus" size=16 %}{{ add_label }}</button>
+</fieldset>

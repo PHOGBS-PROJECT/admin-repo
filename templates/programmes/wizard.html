@@ -1,0 +1,66 @@
+{% extends "dashboard/app.html" %}
+{% comment %}
+Create/edit wizards for courses (7 steps, design/Staff directory(programme & courses)/New course/)
+and programmes (5 steps, .../New programme/ and new programme.png). Every step saves the draft.
+Each step template renders <form id="wizard-form">; the footer buttons submit it.
+{% endcomment %}
+
+{% block title %}{% if item %}{% if is_published %}Edit{% else %}Set up{% endif %} {{ item }}{% else %}Create New {{ kind|title }}{% endif %}{% endblock %}
+{% block breadcrumb %}<li><span>Academic Management</span></li><li><a href="{% url 'programmes:programmes' %}">Programme &amp; Courses</a></li>{% if kind == "course" %}<li><a href="{% url 'programmes:courses' %}">Courses</a></li>{% endif %}<li><span aria-current="page">{% if is_published %}Edit {{ kind|title }}{% else %}Add {{ kind|title }}{% endif %}</span></li>{% endblock %}
+
+{% load catalogue %}
+{% block page %}
+<header class="page-header">
+  <div class="page-title-row">
+    <a class="back-link" href="{% if item %}{% if kind == 'course' %}{% url 'programmes:course_detail' item.pk %}{% else %}{% url 'programmes:programme_detail' item.pk %}{% endif %}{% elif kind == 'course' %}{% url 'programmes:courses' %}{% else %}{% url 'programmes:programmes' %}{% endif %}" aria-label="Back">{% include "dashboard/partials/icon.html" with name="arrow-left" size=28 %}</a>
+    <div>
+      <h1 class="page-title">{% if is_published %}Edit {{ kind|title }}{% else %}Create New {{ kind|title }}{% endif %}</h1>
+      <p class="page-lede">{% if kind == "course" %}Create a course and configure how learners will access and complete it.{% else %}Provide the programme details, learning objectives and courses that make up the programme.{% endif %}</p>
+    </div>
+  </div>
+</header>
+
+<div class="wizard-progress">
+  <p class="wizard-step-count"><strong>Step {{ step }}</strong> of {{ last_step }}</p>
+  <div class="wizard-bar" role="progressbar" aria-label="Wizard progress" aria-valuemin="1" aria-valuemax="{{ last_step }}" aria-valuenow="{{ step }}"><span style="width: {{ progress }}%"></span></div>
+  <p class="wizard-saved">
+    <span class="wizard-saved-dot" aria-hidden="true"></span>
+    {% if not item %}Not saved yet
+    {% elif is_published %}{{ item.get_status_display }} · changes save when you continue
+    {% else %}Draft saved <time datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"j M, H:i" }}</time>{% endif %}
+  </p>
+</div>
+
+<div class="wizard">
+  <nav class="wizard-steps" aria-label="Steps">
+    <ol>
+      {% for number, label in steps %}
+      <li>
+        {% if step_urls and number != step %}
+        <a class="wizard-step{% if number <= item.wizard_step %} is-done{% endif %}" href="{{ step_urls|get_item:number }}"><span class="wizard-step-number">{{ number }}</span>{{ label }}</a>
+        {% else %}
+        <span class="wizard-step{% if number == step %} is-current{% endif %}"{% if number == step %} aria-current="step"{% endif %}><span class="wizard-step-number">{{ number }}</span>{{ label }}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <section class="panel wizard-panel" aria-labelledby="step-heading">
+    <div class="panel-title-row"><h2 class="panel-title" id="step-heading">{{ step_label }}</h2></div>
+    <div class="wizard-body">
+      {% include step_template %}
+    </div>
+  </section>
+</div>
+
+<div class="wizard-footer">
+  {% if previous_url %}<a class="link-button wizard-back" href="{{ previous_url }}">Back</a>{% endif %}
+  <button type="submit" form="wizard-form" class="button-outline-primary button-lg" name="action" value="draft">{% if is_published %}Save &amp; Exit{% else %}Save a Draft{% endif %}</button>
+  {% if step == last_step %}
+  <button type="submit" form="wizard-form" class="button-primary button-lg" name="action" value="publish">{% if is_published %}Save Changes{% else %}Create {{ kind|title }}{% endif %}</button>
+  {% else %}
+  <button type="submit" form="wizard-form" class="button-primary button-lg" name="action" value="next">Next</button>
+  {% endif %}
+</div>
+{% endblock %}

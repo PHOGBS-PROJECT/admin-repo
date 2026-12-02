@@ -1,0 +1,12 @@
+{% with form=forms.basic %}
+<form id="wizard-form" method="post" enctype="multipart/form-data" class="wizard-form" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  {% include "programmes/partials/field.html" with field=form.name required=True %}
+  {% include "programmes/partials/field.html" with field=form.category select=True %}
+  {% include "programmes/partials/field.html" with field=form.level select=True %}
+  {% include "programmes/partials/duration_field.html" with value_field=form.duration_value unit_field=form.duration_unit label="Overall Programme Estimated Time" %}
+  {% include "programmes/partials/field.html" with field=form.description %}
+  {% include "programmes/partials/thumbnail_field.html" with noun="programme" %}
+</form>
+{% endwith %}

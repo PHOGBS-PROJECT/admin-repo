@@ -1,0 +1,5 @@
+<form id="wizard-form" method="post" class="wizard-form" novalidate>
+  {% csrf_token %}
+  <p class="setup-lede">Optionally choose an instructor to coordinate the programme. Each course keeps its own instructor.</p>
+  {% include "programmes/partials/instructor_picker.html" with form=forms.instructor %}
+</form>

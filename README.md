@@ -210,6 +210,57 @@ To see the pages filled with example data in development, run
 `python manage.py seed_demo_staff`. The demo accounts can't sign in, and the
 command refuses to run unless `DEBUG` is on.
 
+## Programme & Courses and Enrolments
+
+Built from `design/Staff directory(programme & courses)*`, under `/academics/`:
+
+| Page | What it does |
+|---|---|
+| `programmes/`, `courses/` | Lists with search, status/format filters, bulk Archive, row menus (view, edit, archive/restore, delete) |
+| `courses/new/` → `courses/<id>/edit/<1-7>/` | Course wizard: basic info, objectives & outcomes, delivery format, delivery setup (modules and lessons, live timetable), pricing, quiz, instructor |
+| `programmes/new/` → `programmes/<id>/edit/<1-5>/` | Programme wizard: basic info, objectives & outcomes, courses, pricing (package or sum of courses), coordinator |
+| `courses/<id>/` | Tabs: Overview, Content (lesson viewer, notes, quiz preview), Assessment, Enrolments, Reviews |
+| `programmes/<id>/` | Tabs: Overview, Courses, Enrolments |
+| `enrolments/` | All enrolments: search, status filter, Enrol Learner, mark completed / withdraw / reinstate |
+
+How it works:
+
+- **Drafts.** Each wizard step saves. A new item stays a Draft until the last
+  step's "Create" passes the publishing checks (`apps/programmes/queries.py`:
+  `course_problems`, `programme_problems`). The detail page lists anything
+  missing. Live courses that haven't started yet are Upcoming and become
+  Active on their start date.
+- **Catalogue models** (`Programme`, `Course`) live in `apps/organisations`
+  because training arrangements and invoices use them. A course can now
+  belong to several programmes (migration `organisations.0002` copied the old
+  single programme across, and marks existing items Active). Content,
+  quizzes, enrolments, reviews and notes are in `apps/programmes`.
+- **Files** (thumbnails, videos, documents, question images) use the private
+  storage and are served through a permission-checked view. Only PDFs,
+  images and video open in the browser; everything else (HTML included)
+  downloads. Uploads go through the app, so large videos (up to 250 MB)
+  won't work on Vercel's request size limit. Use a container host, or add
+  direct-to-bucket uploads like the identity documents.
+- **"Create Document"** HTML is cleaned server side by an allowlist
+  (`apps/programmes/richtext.py`) when saved and again when shown.
+- **Quiz preview** runs in the browser for staff; nothing is saved or graded.
+- **Access.** Programmes need View to see and Full to change. Enrolments need
+  Full to enrol or update. With Limited access, corporate managers see only
+  their organisation's learners, and instructors only their own courses'
+  learners.
+- **Enrolment status** follows the designs: Invited (never signed in),
+  Active / Inactive (signed in within 30 days or not), Suspended,
+  plus Completed and Withdrawn.
+
+Not built yet, because the designs mark them "coming soon" or they need
+another module: transcript generation, learning reminders, learner-side
+progress tracking (progress only changes when staff mark an enrolment
+complete), and generating meeting links (paste one from Zoom, Meet or Teams).
+Course quizzes are per course (the wizard has one Quiz step), not per module.
+
+To fill a development database with example programmes, courses, lessons,
+enrolments and reviews, run `python manage.py seed_demo_catalogue` (DEBUG only).
+
 ## Layout
 
 | Path | What it holds |
@@ -218,8 +269,10 @@ command refuses to run unless `DEBUG` is on.
 | `apps/accounts/` | User model, roles and permissions, organisations, invitations, sign-in, password reset, onboarding, accounts API |
 | `apps/dashboard/` | App shell, Overview dashboard, "coming soon" pages |
 | `apps/people/` | Staff Directory: staff list, invitations, roles & permissions |
+| `apps/organisations/` | Organisations, training arrangements, invoices, and the programme/course catalogue models |
+| `apps/programmes/` | Programme & Courses pages and wizards, course content, quizzes, enrolments, reviews |
 | `templates/` | Page and email templates |
-| `static/` | Styles (`auth.css`, `app.css`, `people.css`), scripts, logo |
+| `static/` | Styles (`auth.css`, `app.css`, `people.css`, `organisations.css`, `programmes.css`), scripts, logo |
 
 ### API (`/api/v1/`)
 

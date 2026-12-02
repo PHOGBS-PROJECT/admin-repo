@@ -1,0 +1,123 @@
+{% comment %}Content viewer, from design/Staff directory(programme & courses)-8…23.png.{% endcomment %}
+{% load static catalogue %}
+{% url 'programmes:course_detail' course.pk as course_url %}
+<section class="panel" aria-labelledby="content-heading">
+  <div class="panel-title-row"><h3 class="panel-title" id="content-heading">Content</h3></div>
+  {% if not modules and not has_quiz %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">No content yet</p>
+    <p>{% if course.has_recorded %}Add modules and upload lessons in the course’s Delivery Setup.{% elif course.has_live %}This course runs as live classes, so it has no recorded lessons.{% else %}Choose a delivery format and add lessons to see them here.{% endif %}</p>
+    {% if can_manage and not course.delivery_format == "live" %}<a class="button-primary button-primary--small" href="{% url 'programmes:course_edit' course.pk 4 %}">Go to Delivery Setup</a>{% endif %}
+  </div>
+  {% else %}
+  <div class="content-layout{% if current and current.0 == 'quiz' %} content-layout--quiz{% endif %}">
+    <nav class="content-outline" aria-label="Course content">
+      {% for module in modules %}
+      <details class="outline-module"{% if open_module == module.pk or not current and forloop.first %} open{% endif %}>
+        <summary class="outline-module-head">
+          <span><span class="outline-module-number">Module {{ forloop.counter }}</span><span class="outline-module-title">{{ module.title }}</span></span>
+          <span class="nav-chevron" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="chevron-down" size=20 %}</span>
+        </summary>
+        <ul class="outline-items">
+          {% for lesson in module.lessons.all %}
+          <li><a class="outline-item{% if lesson == current.1 and current.0 == 'lesson' %} is-current{% endif %}" href="{{ course_url }}?tab=content&amp;item=lesson-{{ lesson.pk }}"{% if lesson == current.1 and current.0 == "lesson" %} aria-current="true"{% endif %}>
+            <span class="lesson-icon lesson-icon--{{ lesson.kind }}" aria-hidden="true">{% if lesson.kind == "video" %}{% include "dashboard/partials/icon.html" with name="play" size=20 %}{% else %}{% include "dashboard/partials/icon.html" with name="reading" size=20 %}{% endif %}</span>
+            <span class="lesson-text"><span class="lesson-title">{{ lesson.title }}</span><span class="lesson-meta">{{ lesson.kind_label }} • {{ lesson.duration_display }}</span></span>
+          </a></li>
+          {% empty %}
+          <li class="outline-empty">No lessons in this module yet.</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+      {% if has_quiz %}
+      <a class="outline-item outline-item--quiz{% if current.0 == 'quiz' %} is-current{% endif %}" href="{{ course_url }}?tab=content&amp;item=quiz-{{ quiz.pk }}">
+        <span class="lesson-icon" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="quiz" size=20 %}</span>
+        <span class="lesson-text"><span class="lesson-title">{{ quiz.display_title }}</span><span class="lesson-meta">{{ quiz.get_kind_display }}{% if quiz.time_limit_minutes %} • {{ quiz.time_limit_minutes }} min{% endif %}</span></span>
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="content-viewer">
+      {% if not current %}
+      <p class="viewer-placeholder">Click on any item within a module, and its content will be shown here.</p>
+
+      {% elif current.0 == "quiz" %}
+      {% include "programmes/partials/quiz_preview.html" %}
+
+      {% else %}
+      {% if lesson.kind == "video" %}
+      <div class="player" data-player>
+        <p class="player-title">{{ lesson.title }}</p>
+        <video controls preload="metadata" playsinline src="{% url 'programmes:file' 'lesson' lesson.pk %}" data-player-video>
+          <p>Your browser can’t play this video. <a href="{% url 'programmes:file' 'lesson' lesson.pk %}">Download it</a> instead.</p>
+        </video>
+        <label class="player-speed"><span class="visually-hidden">Playback speed</span>
+          <select data-player-speed aria-label="Playback speed">
+            <option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option><option value="3">3x</option>
+          </select>
+        </label>
+      </div>
+      {% elif lesson.kind == "page" %}
+      <article class="reading">
+        <h4 class="reading-title">{{ lesson.title }}</h4>
+        <div class="richtext">{{ lesson.body|sanitize }}</div>
+      </article>
+      {% else %}
+      <article class="reading">
+        <h4 class="reading-title">{{ lesson.title }}</h4>
+        {% if lesson.is_pdf %}
+        <iframe class="document-embed" src="{% url 'programmes:file' 'lesson' lesson.pk %}" title="{{ lesson.title }}"></iframe>
+        {% endif %}
+        <div class="file-card">
+          <span class="lesson-icon" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="reading" size=20 %}</span>
+          <span class="lesson-text"><span class="lesson-title">{{ lesson.file_name|default:"Document" }}</span><span class="lesson-meta">{% if lesson.is_pdf %}PDF{% else %}{{ lesson.extension|slice:"1:"|upper }} file — opens in the app it belongs to{% endif %}</span></span>
+          <a class="button-outline-primary" href="{% url 'programmes:file' 'lesson' lesson.pk %}"{% if lesson.is_pdf %} target="_blank" rel="noopener"{% else %} download{% endif %}>{% if lesson.is_pdf %}Open{% else %}Download{% endif %}</a>
+        </div>
+      </article>
+      {% endif %}
+
+      <nav class="viewer-tabs" aria-label="Lesson tools">
+        {% for value, label in lesson_panels %}
+        <a class="viewer-tab{% if panel == value %} is-selected{% endif %}" href="{{ course_url }}?tab=content&amp;item=lesson-{{ lesson.pk }}&amp;panel={{ value }}"{% if panel == value %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="viewer-panel">
+        {% if panel == "notes" %}
+        <form method="post" action="{% url 'programmes:lesson_note' lesson.pk %}" class="note-form">
+          {% csrf_token %}
+          <div class="note-head"><span class="lesson-icon" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="edit" size=18 %}</span><span><strong>{{ lesson.title }}</strong><span class="lesson-meta">Your private note · {{ lesson.duration_display }}</span></span></div>
+          <label class="visually-hidden" for="note-body">Note</label>
+          <textarea id="note-body" name="body" rows="7" maxlength="20000" placeholder="Start writing here…">{{ note.body }}</textarea>
+          <div class="note-actions">{% if note %}<span class="form-help">Saved {{ note.updated_at|date:"j M Y, H:i" }}</span>{% endif %}<button type="submit" class="button-primary button-primary--small">Save note</button></div>
+        </form>
+        {% elif panel == "announcement" %}
+        {% if course.announcement %}<div class="prose">{{ course.announcement|linebreaks }}</div>
+        {% else %}
+        <div class="empty-state empty-state--table">
+          <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="100" height="84">
+          <p class="empty-state-title">No announcement yet</p>
+          <p>Updates or adjustments made to this course will appear here.</p>
+        </div>
+        {% endif %}
+        {% elif panel == "tools" %}
+        <h5 class="viewer-panel-title">Learning Reminder</h5>
+        <p class="form-help">Add a reminder for this course to calendar events to set up push notifications.</p>
+        <button type="button" class="button-outline" disabled>Add Learning Reminder <span class="soon-tag">Coming soon</span></button>
+        {% else %}
+        <div class="transcript-bar">
+          <button type="button" class="button-ai" disabled>{% include "dashboard/partials/icon.html" with name="sparkle" size=16 %}Generate Transcript</button>
+          <span class="soon-tag">Coming soon</span>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if next_item %}
+      <div class="viewer-next"><a class="button-primary" href="{{ course_url }}?tab=content&amp;item={{ next_item }}">Go to next item</a></div>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</section>

@@ -1,0 +1,9 @@
+{% comment %}Estimated time: a number and a unit. Pass value_field, unit_field, label.{% endcomment %}
+<fieldset class="form-field duration-field{% if value_field.errors %} has-error{% endif %}">
+  <legend class="form-label">{{ label }}</legend>
+  <div class="duration-inputs">
+    <label class="visually-hidden" for="{{ value_field.id_for_label }}">Amount</label>{{ value_field }}
+    <label class="visually-hidden" for="{{ unit_field.id_for_label }}">Unit</label><div class="select-wrap">{{ unit_field }}</div>
+  </div>
+  {% for error in value_field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+</fieldset>

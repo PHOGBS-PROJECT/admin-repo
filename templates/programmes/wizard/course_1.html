@@ -1,0 +1,27 @@
+{% with form=forms.basic %}
+<form id="wizard-form" method="post" enctype="multipart/form-data" class="wizard-form" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  {% include "programmes/partials/field.html" with field=form.title required=True %}
+  {% include "programmes/partials/field.html" with field=form.code help="Optional. A short unique code learners and staff can search by." %}
+  {% include "programmes/partials/field.html" with field=form.category select=True %}
+  <fieldset class="form-field">
+    <legend class="form-label">{{ form.programmes.label }}</legend>
+    <p class="form-help form-help--above">A course can belong to several programmes without being copied.</p>
+    {% if form.programmes.field.queryset.exists %}
+    <details class="dropdown-check" data-dropdown-check>
+      <summary class="dropdown-check-summary" data-dropdown-summary data-placeholder="Select a programme">Select a programme</summary>
+      <div class="dropdown-check-panel check-list">
+        {% for choice in form.programmes %}<label class="check-option">{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}
+      </div>
+    </details>
+    {% else %}
+    <p class="form-help">No programmes yet. You can add this course to a programme later.</p>
+    {% endif %}
+  </fieldset>
+  {% include "programmes/partials/field.html" with field=form.level select=True %}
+  {% include "programmes/partials/duration_field.html" with value_field=form.duration_value unit_field=form.duration_unit label="Overall Course Estimated Time" %}
+  {% include "programmes/partials/field.html" with field=form.description %}
+  {% include "programmes/partials/thumbnail_field.html" with noun="course" %}
+</form>
+{% endwith %}

@@ -3,23 +3,21 @@ from django.contrib import admin
 from .models import Activity, Course, Invoice, Payment, Programme, TrainingArrangement
 
 
-class CourseInline(admin.TabularInline):
-    model = Course
-    extra = 1
-
-
 @admin.register(Programme)
 class ProgrammeAdmin(admin.ModelAdmin):
-    list_display = ["name"]
+    list_display = ["name", "category", "status", "updated_at"]
+    list_filter = ["status", "category"]
     search_fields = ["name"]
-    inlines = [CourseInline]
+    raw_id_fields = ["instructor", "created_by"]
 
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ["title", "programme"]
-    list_filter = ["programme"]
-    search_fields = ["title"]
+    list_display = ["title", "code", "delivery_format", "price", "status"]
+    list_filter = ["status", "delivery_format", "programmes"]
+    search_fields = ["title", "code"]
+    filter_horizontal = ["programmes", "prerequisites"]
+    raw_id_fields = ["instructor", "created_by"]
 
 
 @admin.register(TrainingArrangement)

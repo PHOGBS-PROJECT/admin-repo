@@ -1,0 +1,30 @@
+{% comment %}Pricing, from .../New programme/pricing*.png.{% endcomment %}
+{% load money %}
+{% with form=forms.pricing %}
+<form id="wizard-form" method="post" class="wizard-form" novalidate data-package-pricing>
+  {% csrf_token %}
+  <fieldset class="form-field">
+    <legend class="form-label">{{ form.has_package_price.label }}</legend>
+    <p class="form-help form-help--above">Set a price for learners enrolling in the complete programme. This price is separate from individual course prices.</p>
+    <div class="radio-stack">
+      {% for choice in form.has_package_price %}
+      <label class="radio-row"><input type="radio" class="radio-input" name="{{ choice.data.name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %} data-package-choice> {{ choice.choice_label }}</label>
+      {% endfor %}
+    </div>
+    {% for error in form.has_package_price.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </fieldset>
+  <div class="form-field{% if form.package_price.errors %} has-error{% endif %}" data-package-price>
+    <label class="form-label" for="{{ form.package_price.id_for_label }}">{{ form.package_price.label }}</label>
+    <div class="input-prefix"><span aria-hidden="true">₦</span>{{ form.package_price }}</div>
+    {% for error in form.package_price.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </div>
+  <div class="pricing-total" data-individual-price>
+    <p class="form-help">Total pricing is calculated by adding up the individual course prices.</p>
+    <p class="pricing-total-row"><span>Total Pricing</span><strong>{{ course_total|naira }}</strong></p>
+  </div>
+  <div class="form-field">
+    <p class="form-label">Pricing Basis</p>
+    <p class="readonly-value">Per learner</p>
+  </div>
+</form>
+{% endwith %}

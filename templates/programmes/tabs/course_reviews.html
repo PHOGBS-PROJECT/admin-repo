@@ -1,0 +1,35 @@
+{% load static catalogue %}
+<section class="panel" aria-labelledby="reviews-heading">
+  <div class="panel-title-row"><h3 class="panel-title" id="reviews-heading">Reviews</h3></div>
+  {% if page.object_list %}
+  <div class="panel-body">
+    <p class="review-summary"><strong>{{ rating|stars }}</strong> from {{ review_count }} review{{ review_count|pluralize }}{% if page.paginator.count != review_count %} <span class="muted-text">(hidden reviews aren’t counted)</span>{% endif %}</p>
+    <ul class="review-list">
+      {% for review in page.object_list %}
+      <li class="review{% if review.is_hidden %} is-hidden{% endif %}">
+        <div class="review-head">
+          <span class="review-name">{{ review.learner.get_full_name|default:review.learner.email }}</span>
+          <span class="rating">{% include "dashboard/partials/icon.html" with name="star" size=14 %}{{ review.rating|stars }}</span>
+          {% if review.is_hidden %}<span class="status-tag status-tag--inactive">Hidden</span>{% endif %}
+          <time class="review-date" datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"d/m/Y" }}</time>
+          {% if can_manage %}
+          <form method="post" action="{% url 'programmes:review_visibility' review.pk %}" class="review-action">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="link-button">{% if review.is_hidden %}Show{% else %}Hide{% endif %}</button>
+          </form>
+          {% endif %}
+        </div>
+        {% if review.comment %}<p class="review-text">{{ review.comment }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% include "people/partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state empty-state--table">
+    <img src="{% static 'img/illustrations/documents.svg' %}" alt="" width="120" height="100">
+    <p class="empty-state-title">No reviews yet</p>
+    <p>Ratings and comments from learners who take this course will appear here.</p>
+  </div>
+  {% endif %}
+</section>

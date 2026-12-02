@@ -1,0 +1,60 @@
+{% extends "dashboard/app.html" %}
+{% comment %}One course, from design/Staff directory(programme & courses)-2…24.png.{% endcomment %}
+{% load catalogue %}
+
+{% block title %}{{ course.title }}{% endblock %}
+{% block breadcrumb %}<li><span>Academic Management</span></li><li><a href="{% url 'programmes:programmes' %}">Programmes &amp; Courses</a></li><li><a href="{% url 'programmes:courses' %}">Courses</a></li><li><span aria-current="page">{{ course.title }}</span></li>{% endblock %}
+
+{% block page %}
+<header class="page-header">
+  <div class="page-title-row">
+    <a class="back-link" href="{% url 'programmes:courses' %}" aria-label="Back to Courses">{% include "dashboard/partials/icon.html" with name="arrow-left" size=28 %}</a>
+    <div>
+      <h1 class="page-title">Courses</h1>
+      <p class="page-lede">Manage courses, and how each one is delivered</p>
+    </div>
+  </div>
+  {% if can_manage %}<a class="button-primary" href="{% url 'programmes:course_create' %}">{% include "dashboard/partials/icon.html" with name="plus" size=18 %}Add Course</a>{% endif %}
+</header>
+
+<div class="item-heading">
+  <h2 class="item-title">{{ course.title }} {% if course.is_draft or course.is_archived %}{% include "programmes/partials/catalogue_status.html" with item=course %}{% endif %}</h2>
+  {% if can_manage %}
+  <div class="item-actions">
+    <a class="button-outline" href="{% url 'programmes:course_edit' course.pk course.wizard_step|default:1 %}">{% if course.is_draft %}Continue Setup{% else %}Edit Course{% endif %}</a>
+    <form method="post" action="{% url 'programmes:status' 'course' course.pk %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      {% if course.is_archived %}<button type="submit" class="button-outline-warning" name="action" value="restore">Restore</button>
+      {% else %}<button type="submit" class="button-outline-warning" name="action" value="archive">Archive</button>{% endif %}
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if course.is_draft and problems %}
+<div class="notice notice--info" role="status">
+  <p><strong>This course is a draft.</strong> Before it can be published:</p>
+  <ul>{% for step, problem in problems %}<li>{{ problem }}{% if can_manage %} <a href="{% url 'programmes:course_edit' course.pk step %}">Go to step {{ step }}</a>{% endif %}</li>{% endfor %}</ul>
+</div>
+{% elif course.is_draft and can_manage %}
+<div class="notice notice--info" role="status"><p><strong>This course is ready to publish.</strong> <a href="{% url 'programmes:course_edit' course.pk 7 %}">Review and create the course</a>.</p></div>
+{% elif problems and not course.is_archived %}
+<div class="notice notice--warning" role="status">
+  <p><strong>Something this course needs is missing:</strong></p>
+  <ul>{% for step, problem in problems %}<li>{{ problem }}{% if can_manage %} <a href="{% url 'programmes:course_edit' course.pk step %}">Fix it</a>{% endif %}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<nav class="segment-tabs segment-tabs--wide" aria-label="Course sections">
+  {% for value, label in tabs %}
+  <a class="segment-tab{% if value == tab %} is-selected{% endif %}" href="{% url 'programmes:course_detail' course.pk %}?tab={{ value }}"{% if value == tab %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if tab == "overview" %}{% include "programmes/tabs/course_overview.html" %}
+{% elif tab == "content" %}{% include "programmes/tabs/course_content.html" %}
+{% elif tab == "assessment" %}{% include "programmes/tabs/course_assessment.html" %}
+{% elif tab == "enrolments" %}{% include "programmes/tabs/enrolments.html" with enrol_item=course enrol_noun="course" %}
+{% elif tab == "reviews" %}{% include "programmes/tabs/course_reviews.html" %}
+{% endif %}
+{% endblock %}

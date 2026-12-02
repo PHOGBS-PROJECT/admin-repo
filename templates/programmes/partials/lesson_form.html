@@ -1,0 +1,66 @@
+{% load catalogue %}
+{% comment %}Upload Video / Upload Document / Create Document panel inside a module card.{% endcomment %}
+{% with form=lesson_form kind=lesson_kind %}
+<form method="post" enctype="multipart/form-data" class="lesson-form" novalidate{% if kind == "page" %} data-richtext-form{% endif %}>
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save_lesson">
+  <input type="hidden" name="module_id" value="{{ module.pk }}">
+  <input type="hidden" name="tab" value="recorded">
+  {% if form.instance.pk %}<input type="hidden" name="lesson_id" value="{{ form.instance.pk }}">{% endif %}
+  {{ form.kind }}
+  <div class="lesson-form-head">
+    <a class="back-inline" href="{{ here }}?tab=recorded#module-{{ module.pk }}">{% include "dashboard/partials/icon.html" with name="arrow-left" size=18 %}{% if form.instance.pk %}Edit lesson{% elif kind == "video" %}Upload Video{% elif kind == "document" %}Upload Document{% else %}Create Document{% endif %}</a>
+  </div>
+  {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  {% include "programmes/partials/field.html" with field=form.title required=True %}
+  {% include "programmes/partials/duration_field.html" with value_field=form.duration_value unit_field=form.duration_unit label="Estimated Time to Complete" %}
+
+  {% if kind == "page" %}
+  <div class="form-field{% if form.body.errors %} has-error{% endif %}">
+    <p class="form-label" id="editor-label">Content</p>
+    <div class="editor" data-richtext>
+      <div class="editor-toolbar" role="toolbar" aria-label="Formatting">
+        <label class="visually-hidden" for="editor-block">Text style</label>
+        <select id="editor-block" class="editor-select" data-editor-block>
+          <option value="p">Paragraph</option>
+          <option value="h2">Header</option>
+          <option value="h3">Subheader</option>
+        </select>
+        <button type="button" class="editor-button" data-editor-command="bold" aria-label="Bold" title="Bold"><strong>B</strong></button>
+        <button type="button" class="editor-button" data-editor-command="italic" aria-label="Italic" title="Italic"><em>I</em></button>
+        <button type="button" class="editor-button" data-editor-command="underline" aria-label="Underline" title="Underline"><u>U</u></button>
+        <span class="editor-divider" aria-hidden="true"></span>
+        <button type="button" class="editor-button" data-editor-command="justifyLeft" aria-label="Align left" title="Align left">⯇</button>
+        <button type="button" class="editor-button" data-editor-command="justifyCenter" aria-label="Align centre" title="Align centre">≡</button>
+        <button type="button" class="editor-button" data-editor-command="justifyRight" aria-label="Align right" title="Align right">⯈</button>
+        <span class="editor-divider" aria-hidden="true"></span>
+        <button type="button" class="editor-button" data-editor-command="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list">•≡</button>
+        <button type="button" class="editor-button" data-editor-command="insertOrderedList" aria-label="Numbered list" title="Numbered list">1≡</button>
+        <button type="button" class="editor-button" data-editor-link aria-label="Insert link" title="Insert link">{% include "dashboard/partials/icon.html" with name="link" size=18 %}</button>
+      </div>
+      <div class="editor-area richtext" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="editor-label" data-placeholder="Write your content here…" data-editor-area>{{ form.body.value|sanitize }}</div>
+      <div class="editor-link" data-editor-link-panel hidden>
+        <label class="visually-hidden" for="editor-link-url">Link address</label>
+        <input id="editor-link-url" type="url" placeholder="https://" data-editor-link-url>
+        <button type="button" class="button-primary button-primary--small" data-editor-link-apply>Add link</button>
+        <button type="button" class="link-button" data-editor-link-cancel>Cancel</button>
+      </div>
+    </div>
+    {{ form.body }}
+    {% for error in form.body.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </div>
+  {% else %}
+  <div class="form-field{% if form.file.errors %} has-error{% endif %}">
+    <p class="form-label">{% if kind == "video" %}Video File{% else %}Document{% endif %}</p>
+    <div class="small-upload">
+      <span class="small-upload-icon" aria-hidden="true">{% include "dashboard/partials/icon.html" with name="upload" %}</span>
+      <span class="small-upload-text"><strong>{% if form.instance.file_name %}{{ form.instance.file_name }}{% elif kind == "video" %}Upload Video{% else %}Upload Document{% endif %}</strong><span data-file-name>{% if kind == "video" %}MP4, WebM, MOV, MKV, WMV, AVI, 3GP format{% else %}PDF, HTML, EPUB, DOCX, PPTX, Markdown{% endif %} • Max. 250MB</span></span>
+      <label class="button-primary button-primary--small" for="{{ form.file.id_for_label }}">{% if form.instance.file_name %}Replace{% else %}Upload{% endif %}</label>
+      <span class="visually-hidden"><input type="file" name="{{ form.file.html_name }}" id="{{ form.file.id_for_label }}" accept="{% if kind == 'video' %}.mp4,.webm,.mov,.mkv,.wmv,.avi,.3gp{% else %}.pdf,.html,.htm,.epub,.docx,.pptx,.md{% endif %}"></span>
+    </div>
+    {% for error in form.file.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <button type="submit" class="button-primary button-primary--block">Save</button>
+</form>
+{% endwith %}
